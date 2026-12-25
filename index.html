@@ -2038,12 +2038,14 @@ table.tbl{width:100%; border-collapse:collapse; min-width:560px; background:var(
     } else if (act === 'restore-demo') {
       if (confirm('استعادة البيانات التجريبية؟ أي تعديلات حالية هتتمسح.')) {
         S = demoState(); buildCommittees(true); distribute(true); persist(); renderNav(); renderCurrent();
+        $('#sideSchool').textContent = S.meta.schoolName || '—';
         toast('تم استعادة البيانات التجريبية');
       }
     } else if (act === 'wipe') {
       if (confirm('مسح كل البيانات؟')) {
         S = demoState(); S.classes = []; S.subjects = []; S.committees = []; S.teachers = []; S.assignments = {}; S.absences = [];
         persist(); renderCurrent(); toast('تم المسح');
+        $('#sideSchool').textContent = S.meta.schoolName || '—';
       }
     } else if (act === 'sheet-load') {
       sheetLoad();
