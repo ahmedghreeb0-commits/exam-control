@@ -676,7 +676,7 @@ table.tbl{width:100%; border-collapse:collapse; min-width:560px; background:var(
         ICON[v.icon] + '<span>' + v.label + '</span></button>';
     }).join('');
     var lastTab = can('setup.edit') ? 'setup' : (can('audit.view') ? 'audit' : 'absences');
-    var mobileIds = ['dashboard', 'classes', can('observers.edit') ? 'observers' : 'docs', 'docs', lastTab];
+    var mobileIds = uniq(['dashboard', 'classes', can('observers.edit') ? 'observers' : 'docs', 'docs', lastTab]);
     $('#tabbar').innerHTML = mobileIds.map(function (id) {
       var v = VIEWS.filter(function (x) { return x.id === id; })[0];
       if (!v) return '';
