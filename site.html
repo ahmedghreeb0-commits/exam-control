@@ -1,0 +1,2261 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f7b4f">
+<title>كنترول الامتحانات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ================= كنترول الامتحانات — الأنماط ================= */
+:root{
+  --green-900:#064029;
+  --green-700:#0a5c3b;
+  --green-600:#0f7b4f;
+  --green-500:#17935f;
+  --green-100:#d8efe3;
+  --green-50:#eef8f2;
+  --gold:#c9a227;
+  --ink:#0f1f18;
+  --muted:#5d7469;
+  --line:#e3ece7;
+  --bg:#f3f8f5;
+  --card:#ffffff;
+  --shadow:0 1px 2px rgba(12,40,28,.06), 0 8px 24px -12px rgba(12,40,28,.18);
+  --radius:16px;
+  --danger:#b3261e;
+  --warn:#a76a00;
+  --radius-sm:10px;
+}
+[data-theme="dark"]{
+  --ink:#e9f3ee;
+  --muted:#9db3a8;
+  --line:#24332c;
+  --bg:#0d1512;
+  --card:#151f1b;
+  --green-50:#12251c;
+  --green-100:#17352a;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -14px rgba(0,0,0,.7);
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Cairo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background:var(--bg); color:var(--ink);
+  font-size:15px; line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.hidden{display:none !important}
+h1,h2,h3,h4{margin:0; line-height:1.35}
+button{font-family:inherit}
+input,select,textarea{font-family:inherit; font-size:14px}
+
+/* ============ شاشة الدخول ============ */
+.login{
+  min-height:100vh; display:grid; place-items:center; padding:24px;
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgba(23,147,95,.18), transparent 60%),
+    radial-gradient(700px 400px at 0% 110%, rgba(201,162,39,.14), transparent 60%),
+    var(--bg);
+}
+.login-card{
+  width:100%; max-width:420px; background:var(--card); border:1px solid var(--line);
+  border-radius:24px; padding:32px 26px; box-shadow:var(--shadow); text-align:center;
+}
+.brand-mark{display:flex; justify-content:center; margin-bottom:14px}
+.brand-mark svg{width:72px; height:72px; display:block}
+.brand-mark.small svg{width:42px; height:42px}
+.login-card h1{font-size:24px; font-weight:800; letter-spacing:-.2px}
+.login-sub{color:var(--muted); font-size:13.5px; margin:8px 0 22px}
+.field{display:block; text-align:right; margin-bottom:14px}
+.field > span{display:block; font-size:13px; color:var(--muted); margin-bottom:6px; font-weight:600}
+.input,.select{
+  width:100%; padding:12px 14px; border:1.5px solid var(--line); border-radius:12px;
+  background:var(--card); color:var(--ink); outline:none; transition:border-color .15s, box-shadow .15s;
+}
+.input:focus,.select:focus{border-color:var(--green-500); box-shadow:0 0 0 3px rgba(23,147,95,.14)}
+.locked{opacity:.45; cursor:not-allowed !important; filter:grayscale(.35)}
+.login-demo{
+  margin-top:16px; border:1px dashed var(--line); border-radius:14px; padding:10px 12px;
+  background:color-mix(in srgb, var(--green-50) 55%, transparent); text-align:right;
+}
+.login-demo-row{display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:12px; padding:3px 0; color:var(--muted)}
+.login-demo-row span{font-weight:700; color:var(--green-700)}
+.login-demo-row code{font-family:ui-monospace,Menlo,monospace; font-size:11.5px; color:var(--ink); direction:ltr}
+.login-error{color:var(--danger); font-size:13px; margin:0 0 10px; font-weight:600}
+.login-foot{color:var(--muted); font-size:11.5px; margin:18px 0 0; line-height:1.7}
+
+.btn{
+  white-space:nowrap;
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  padding:11px 18px; border-radius:12px; border:1.5px solid transparent;
+  font-weight:700; font-size:14px; cursor:pointer; transition:transform .06s, background .15s, border-color .15s;
+  background:var(--card); color:var(--ink);
+}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--green-600); color:#fff}
+.btn-primary:hover{background:var(--green-700)}
+.btn-ghost{background:var(--card); border-color:var(--line); color:var(--ink)}
+.btn-ghost:hover{border-color:var(--green-500); color:var(--green-700)}
+.btn-danger{background:transparent; border-color:var(--line); color:var(--danger)}
+.btn-danger:hover{border-color:var(--danger); background:rgba(179,38,30,.06)}
+.btn-block{width:100%; margin-top:10px}
+.btn-sm{padding:8px 13px; font-size:13px; border-radius:10px}
+.btn-icon{padding:8px 10px; border-radius:10px}
+
+/* ============ الهيكل ============ */
+.app{display:flex; min-height:100vh; align-items:stretch}
+.sidebar{
+  width:252px; flex:0 0 252px; background:var(--card); border-left:1px solid var(--line);
+  display:flex; flex-direction:column; padding:18px 14px; position:sticky; top:0; height:100vh;
+}
+.side-head{display:flex; gap:10px; align-items:center; padding:4px 6px 16px; border-bottom:1px solid var(--line)}
+.side-title{font-weight:800; font-size:15px}
+.side-school{font-size:11.5px; color:var(--muted); margin-top:2px; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.nav{display:flex; flex-direction:column; gap:4px; padding:14px 0; flex:1; overflow:auto}
+.nav-item{
+  display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:11px;
+  color:var(--muted); font-weight:600; font-size:13.5px; cursor:pointer; border:none; background:transparent;
+  text-align:right; width:100%;
+}
+.nav-item:hover{background:var(--green-50); color:var(--green-700)}
+.nav-item.active{background:var(--green-600); color:#fff}
+.nav-item svg{width:18px; height:18px; flex:0 0 18px}
+.side-user{
+  margin:10px 8px 4px; padding:10px 12px; border:1px solid var(--line); border-radius:12px;
+  display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--card);
+}
+.side-user-name{font-size:13px; font-weight:800; direction:ltr}
+.role-badge{font-size:11px; font-weight:800; padding:3px 9px; border-radius:999px; white-space:nowrap}
+.role-badge.admin{background:var(--green-50); color:var(--green-700); border:1px solid var(--green-100)}
+.role-badge.control{background:#fff8e6; color:#8a6a12; border:1px solid #f3e2b8}
+[data-theme="dark"] .role-badge.control{background:#2a2415; color:#e7c46a; border-color:#4a3d18}
+.side-foot{border-top:1px solid var(--line); padding-top:12px; display:flex; flex-direction:column; gap:4px}
+.side-btn{
+  display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:11px;
+  border:none; background:transparent; color:var(--muted); font-weight:600; font-size:13px; cursor:pointer; text-align:right;
+}
+.side-btn:hover{background:var(--green-50); color:var(--green-700)}
+.side-btn svg{width:17px; height:17px}
+
+.main{flex:1; min-width:0; display:flex; flex-direction:column}
+.topbar{
+  position:sticky; top:0; z-index:20; background:color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter:blur(10px); border-bottom:1px solid var(--line);
+  display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 22px;
+}
+.topbar-title{display:flex; align-items:center; gap:10px; min-width:0; flex:1 1 auto; overflow:hidden}
+.topbar h2{font-size:17px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.save-chip{
+  font-size:11px; font-weight:700; color:var(--green-700); background:var(--green-50);
+  border:1px solid var(--green-100); padding:3px 9px; border-radius:999px; white-space:nowrap;
+}
+.save-chip.busy{color:var(--warn); background:#fff8e6; border-color:#f3e2b8}
+[data-theme="dark"] .save-chip.busy{background:#2a2415; border-color:#4a3d18; color:#e7c46a}
+.topbar-actions{display:flex; gap:8px; flex:0 0 auto; margin-inline-start:auto}
+#views{padding:20px 22px 40px; max-width:1180px; width:100%; margin:0 auto}
+
+/* ============ كروت وأقسام ============ */
+.card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:18px}
+.card + .card{margin-top:16px}
+.card-head{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; flex-wrap:wrap}
+.card-title{font-size:15px; font-weight:800; display:flex; align-items:center; gap:8px}
+.card-title .dot{width:8px; height:8px; border-radius:50%; background:var(--green-500); display:inline-block}
+.card-sub{font-size:12px; color:var(--muted); font-weight:500}
+.section-gap{margin-top:16px}
+.grid{display:grid; gap:14px}
+.grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stat{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  padding:16px; box-shadow:var(--shadow); position:relative; overflow:hidden;
+}
+.stat::after{content:""; position:absolute; inset-inline-start:0; top:0; bottom:0; width:4px; background:var(--green-500)}
+.stat.gold::after{background:var(--gold)}
+.stat.blue::after{background:#2f6fb0}
+.stat.gray::after{background:#8aa79a}
+.stat-label{font-size:12px; color:var(--muted); font-weight:600}
+.stat-value{font-size:26px; font-weight:900; letter-spacing:-.5px; margin-top:2px}
+.stat-note{font-size:11.5px; color:var(--muted); margin-top:2px}
+
+/* ============ جداول ============ */
+.table-wrap{overflow-x:auto; border-radius:12px; border:1px solid var(--line); -webkit-overflow-scrolling:touch}
+table.tbl{width:100%; border-collapse:collapse; min-width:560px; background:var(--card)}
+.tbl th,.tbl td{padding:9px 10px; text-align:right; font-size:13px; border-bottom:1px solid var(--line); vertical-align:middle}
+.tbl th{background:var(--green-50); color:var(--green-800,#0a5c3b); font-weight:800; font-size:12px; white-space:nowrap; position:sticky; top:0}
+[data-theme="dark"] .tbl th{color:var(--green-100)}
+.tbl tbody tr:last-child td{border-bottom:none}
+.tbl tbody tr:hover{background:color-mix(in srgb, var(--green-50) 60%, transparent)}
+.tbl td.num{font-variant-numeric:tabular-nums; font-weight:700}
+.tbl input,.tbl select{width:100%; min-width:0; max-width:100%; border:1px solid transparent; background:transparent; padding:6px 8px; border-radius:8px; color:var(--ink)}
+.tbl input:hover,.tbl select:hover{border-color:var(--line)}
+.tbl input:focus,.tbl select:focus{border-color:var(--green-500); background:var(--card); outline:none; box-shadow:0 0 0 3px rgba(23,147,95,.12)}
+.tbl input[readonly]{color:var(--muted); font-weight:700}
+.row-x{border:none; background:transparent; color:var(--danger); cursor:pointer; font-weight:800; font-size:15px; padding:2px 6px; border-radius:6px}
+.row-x:hover{background:rgba(179,38,30,.08)}
+.scroll-hint{display:none; font-size:11px; color:var(--muted); margin-top:6px}
+
+/* ============ شرائح ============ */
+.chips{display:flex; gap:8px; flex-wrap:wrap}
+.chip{
+  border:1.5px solid var(--line); background:var(--card); color:var(--ink);
+  padding:8px 14px; border-radius:999px; font-weight:700; font-size:13px; cursor:pointer;
+  display:inline-flex; align-items:center; gap:6px;
+}
+.chip:hover{border-color:var(--green-500)}
+.chip.active{background:var(--green-600); color:#fff; border-color:var(--green-600)}
+.chip small{font-weight:600; opacity:.8; font-size:11px}
+.tag{display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--green-50); color:var(--green-700); border:1px solid var(--green-100)}
+[data-theme="dark"] .tag{color:var(--green-100)}
+.tag.warn{background:#fff6e5; border-color:#f2dfb6; color:var(--warn)}
+.tag.bad{background:#fdeceb; border-color:#f6cdc9; color:var(--danger)}
+[data-theme="dark"] .tag.warn{background:#2a2415; border-color:#4a3d18; color:#e7c46a}
+[data-theme="dark"] .tag.bad{background:#2c1615; border-color:#4d211d; color:#f0a7a1}
+
+/* ============ تنبيهات ============ */
+.alerts{display:flex; flex-direction:column; gap:8px}
+.alert{
+  display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border-radius:12px;
+  border:1px solid var(--line); background:var(--card); font-size:13px;
+}
+.alert .ic{width:20px; height:20px; flex:0 0 20px; margin-top:1px}
+.alert.ok{background:var(--green-50); border-color:var(--green-100); color:var(--green-800,#0a5c3b)}
+.alert.warn{background:#fffaf0; border-color:#f2e4c2; color:#7a5100}
+.alert.bad{background:#fdf1f0; border-color:#f5d2ce; color:#8c1d18}
+[data-theme="dark"] .alert.warn{background:#241f12; border-color:#3d3319; color:#e7c46a}
+[data-theme="dark"] .alert.bad{background:#261312; border-color:#45201c; color:#f0a7a1}
+[data-theme="dark"] .alert.ok{background:var(--green-50); border-color:var(--green-100); color:var(--green-100)}
+
+/* ============ الجلسات واللجان ============ */
+.session-head{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:12px}
+.committees{display:grid; gap:12px; grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.com{
+  border:1px solid var(--line); border-radius:14px; background:var(--card); padding:13px;
+  display:flex; flex-direction:column; gap:8px;
+}
+.com-top{display:flex; align-items:center; justify-content:space-between; gap:8px}
+.com-no{
+  font-weight:900; font-size:14px; background:var(--green-600); color:#fff;
+  padding:2px 10px; border-radius:9px;
+}
+.com-meta{font-size:12.5px; color:var(--muted); display:flex; flex-direction:column; gap:2px}
+.com-meta b{color:var(--ink); font-weight:700}
+.com-obs{display:flex; flex-wrap:wrap; gap:6px; margin-top:2px}
+.obs-pill{
+  font-size:11.5px; font-weight:700; padding:3px 9px; border-radius:999px;
+  background:var(--green-50); border:1px solid var(--green-100); color:var(--green-700);
+}
+[data-theme="dark"] .obs-pill{color:var(--green-100)}
+.obs-pill.empty{background:#fdf1f0; border-color:#f5d2ce; color:var(--danger)}
+[data-theme="dark"] .obs-pill.empty{background:#261312; border-color:#45201c; color:#f0a7a1}
+.com-actions{display:flex; gap:6px; margin-top:auto; padding-top:6px; flex-wrap:wrap}
+
+/* ============ المستندات ============ */
+.docs-grid{display:grid; gap:12px; grid-template-columns:repeat(auto-fill,minmax(215px,1fr))}
+.doc-card{
+  text-align:right; align-items:flex-start; border:1px solid var(--line); background:var(--card); border-radius:14px;
+  padding:14px; cursor:pointer; display:flex; flex-direction:column; gap:6px; transition:border-color .15s, transform .06s;
+}
+.doc-card:hover{border-color:var(--green-500); transform:translateY(-1px)}
+.doc-card .di{width:34px; height:34px; border-radius:10px; background:var(--green-50); display:grid; place-items:center; color:var(--green-700)}
+[data-theme="dark"] .doc-card .di{color:var(--green-100)}
+.doc-card .di svg{width:18px; height:18px}
+.doc-name{font-weight:800; font-size:13.5px}
+.doc-desc{font-size:11.5px; color:var(--muted); line-height:1.55}
+
+/* ============ شريط التبويبات للموبايل ============ */
+.tabbar{
+  display:none; position:fixed; bottom:0; inset-inline:0; z-index:30;
+  background:color-mix(in srgb, var(--card) 94%, transparent); backdrop-filter:blur(12px);
+  border-top:1px solid var(--line); padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+  grid-template-columns:repeat(5,1fr);
+}
+.tab{
+  border:none; background:transparent; color:var(--muted); display:flex; flex-direction:column;
+  align-items:center; gap:3px; padding:6px 2px; font-size:10.5px; font-weight:700; cursor:pointer; border-radius:10px;
+}
+.tab svg{width:20px; height:20px}
+.tab.active{color:var(--green-600)}
+.tab.active svg{stroke:var(--green-600)}
+
+/* ============ التوست ============ */
+.toast{
+  position:fixed; inset-inline:0; bottom:22px; margin:auto; width:max-content; max-width:90vw;
+  background:var(--green-900); color:#fff; padding:10px 18px; border-radius:999px;
+  font-size:13px; font-weight:700; opacity:0; transform:translateY(10px); pointer-events:none;
+  transition:opacity .2s, transform .2s; z-index:60;
+}
+.toast.show{opacity:1; transform:translateY(0)}
+
+/* ============ معاينة المستند ============ */
+.overlay{position:fixed; inset:0; z-index:70; background:rgba(8,24,17,.55); display:flex; flex-direction:column}
+.overlay-bar{
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:12px 18px; background:var(--card); border-bottom:1px solid var(--line);
+}
+.overlay-title{font-weight:800; font-size:14px}
+.overlay-actions{display:flex; gap:8px}
+.overlay-body{flex:1; overflow:auto; padding:18px; display:flex; justify-content:center; align-items:flex-start}
+.paper{
+  background:#fff; color:#111; width:100%; max-width:820px; padding:26px 24px;
+  border-radius:6px; box-shadow:0 12px 40px rgba(0,0,0,.28); font-family:'Cairo',sans-serif;
+}
+.paper h3{font-size:18px; text-align:center; margin:0 0 4px}
+.paper .doc-head{display:flex; justify-content:space-between; align-items:flex-start; gap:10px; border-bottom:2px solid #0f7b4f; padding-bottom:8px; margin-bottom:14px; font-size:12px; line-height:1.7}
+.paper .doc-head .r{text-align:right; font-weight:700}
+.paper .doc-head .l{text-align:left; color:#444}
+.paper table{width:100%; border-collapse:collapse; margin-top:10px}
+.paper table th,.paper table td{border:1px solid #b9c9c1; padding:6px 7px; font-size:11.5px; text-align:center}
+.paper table th{background:#e8f3ec; font-weight:800}
+.paper .doc-title{background:#e8f3ec; border:1px solid #b9c9c1; text-align:center; font-weight:900; padding:8px; margin:12px 0 6px; font-size:15px}
+.paper .sign-row{display:flex; justify-content:space-between; gap:16px; margin-top:22px; font-size:12px; font-weight:700}
+.paper .sign-row div{flex:1; text-align:center; border-top:1px dashed #9bb0a6; padding-top:6px}
+.paper .lines{margin-top:10px}
+.paper .lines div{border-bottom:1px dotted #9bb0a6; height:26px}
+.paper p{margin:6px 0; font-size:12px}
+.paper ol,.paper ul{margin:6px 18px; padding:0; font-size:12px}
+.paper li{margin-bottom:3px}
+
+/* ============ الطباعة ============ */
+.print-area{display:none}
+@media print{
+  body{background:#fff}
+  .app,.login,.overlay,.toast{display:none !important}
+  .print-area{display:block !important}
+  .print-area .paper{box-shadow:none; max-width:none; padding:0; border-radius:0}
+  @page{size:A4; margin:12mm}
+}
+
+/* ============ الموبايل ============ */
+@media (max-width:900px){
+  .sidebar{display:none}
+  .save-chip{font-size:10px; padding:2px 7px}
+  .topbar-title{gap:6px}
+  .topbar-actions .btn-sm{padding:7px 10px; font-size:12px}
+  .tabbar{display:grid}
+  #views{padding:14px 14px 96px}
+  .topbar{padding:10px 14px}
+  .topbar h2{font-size:14px}
+  .topbar-actions .btn span{display:none}
+  .grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid-3,.grid-2{grid-template-columns:1fr}
+  .stat-value{font-size:22px}
+  .scroll-hint{display:block}
+  .paper{padding:16px 12px}
+  .overlay-body{padding:8px}
+  .doc-head{font-size:10.5px}
+}
+@media (max-width:640px){
+  html,body{overflow-x:hidden; max-width:100%}
+  table.tbl{min-width:0; table-layout:auto}
+  .tbl th,.tbl td{padding:8px 5px; font-size:12px}
+  .tbl th{white-space:normal; font-size:11px; line-height:1.25}
+  .btn-sm{padding:6px 7px; font-size:11px}
+  .tbl select{font-size:11px; padding:5px 2px}
+  .view[data-view="absences"] .tbl select{max-width:72px}
+  .view[data-view="absences"] .tbl input{max-width:100%}
+  .scroll-hint{display:none}
+  .tbl input,.tbl select{padding:5px 4px}
+  .view[data-view="classes"] .tbl th:nth-child(4),
+  .view[data-view="classes"] .tbl td:nth-child(4),
+  .view[data-view="classes"] .tbl th:nth-child(5),
+  .view[data-view="classes"] .tbl td:nth-child(5),
+  .view[data-view="observers"] .tbl th:nth-child(2),
+  .view[data-view="observers"] .tbl td:nth-child(2),
+  .view[data-view="observers"] .tbl th:nth-child(5),
+  .view[data-view="observers"] .tbl td:nth-child(5),
+  .view[data-view="observers"] .tbl th:nth-child(6),
+  .view[data-view="observers"] .tbl td:nth-child(6),
+  .view[data-view="dashboard"] .tbl th:nth-child(5),
+  .view[data-view="dashboard"] .tbl td:nth-child(5),
+  .view[data-view="subjects"] .tbl th:nth-child(5),
+  .view[data-view="subjects"] .tbl td:nth-child(5),
+  .view[data-view="subjects"] .tbl th:nth-child(6),
+  .view[data-view="subjects"] .tbl td:nth-child(6){display:none}
+}
+@media (max-width:430px){
+  .save-chip{display:none}
+}
+@media (max-width:420px){
+  .grid-4{grid-template-columns:1fr 1fr}
+  .stat{padding:12px}
+}
+
+</style>
+</head>
+<body>
+
+<!-- ============ شاشة الدخول ============ -->
+<div id="loginScreen" class="login">
+  <div class="login-card">
+    <div class="brand-mark" id="loginLogo"></div>
+    <h1>كنترول الامتحانات</h1>
+    <p class="login-sub">إدارة لجان الامتحان، أرقام الجلوس، الملاحظين والموانع، والمستندات الرسمية — في مكان واحد.</p>
+    <form id="loginForm" autocomplete="off">
+      <label class="field">
+        <span>اسم المستخدم</span>
+        <input id="loginUser" class="input" type="text" autocomplete="username" placeholder="manager" dir="ltr">
+      </label>
+      <label class="field">
+        <span>كلمة المرور</span>
+        <input id="loginPass" class="input" type="password" autocomplete="current-password" placeholder="••••••••" dir="ltr">
+      </label>
+      <p id="loginError" class="login-error hidden">بيانات الدخول غير صحيحة</p>
+      <button class="btn btn-primary btn-block" type="submit">دخول</button>
+    </form>
+    <div class="login-demo">
+      <div class="login-demo-row"><span>مدير</span><code>manager / Manager@2027</code></div>
+      <div class="login-demo-row"><span>كنترول</span><code>control / Control@2027</code></div>
+    </div>
+    <p class="login-foot">نسخة تجريبية — كل البيانات وهمية ولا تمثل أي مدرسة أو أشخاص حقيقيين.</p>
+  </div>
+</div>
+
+<!-- ============ التطبيق ============ -->
+<div id="appShell" class="app hidden">
+  <aside class="sidebar">
+    <div class="side-head">
+      <div class="brand-mark small" id="sideLogo"></div>
+      <div>
+        <div class="side-title">كنترول الامتحانات</div>
+        <div class="side-school" id="sideSchool">—</div>
+      </div>
+    </div>
+    <nav class="nav" id="sideNav"></nav>
+    <div class="side-user" id="sideUser"></div>
+    <div class="side-foot">
+      <button class="side-btn" id="themeBtn" type="button"></button>
+      <button class="side-btn" id="logoutBtn" type="button"></button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h2 id="viewTitle">لوحة التحكم</h2>
+        <span class="save-chip" id="saveChip">محفوظ</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost btn-sm" id="exportBtn" type="button">تصدير Excel</button>
+        <button class="btn btn-primary btn-sm" id="printBtn" type="button">طباعة</button>
+      </div>
+    </header>
+
+    <main id="views">
+      <section class="view" data-view="dashboard"></section>
+      <section class="view hidden" data-view="setup"></section>
+      <section class="view hidden" data-view="classes"></section>
+      <section class="view hidden" data-view="subjects"></section>
+      <section class="view hidden" data-view="observers"></section>
+      <section class="view hidden" data-view="absences"></section>
+      <section class="view hidden" data-view="docs"></section>
+      <section class="view hidden" data-view="audit"></section>
+    </main>
+  </div>
+
+  <nav class="tabbar" id="tabbar"></nav>
+</div>
+
+<div id="docOverlay" class="overlay hidden">
+  <div class="overlay-bar">
+    <div class="overlay-title" id="docTitle">مستند</div>
+    <div class="overlay-actions">
+      <button class="btn btn-ghost btn-sm" id="docClose" type="button">إغلاق</button>
+      <button class="btn btn-primary btn-sm" id="docPrint" type="button">طباعة / PDF</button>
+    </div>
+  </div>
+  <div class="overlay-body">
+    <div class="paper" id="docPaper"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<div id="printArea" class="print-area"></div>
+
+<script>
+/* ================= كنترول الامتحانات — المنطق ================= */
+(function () {
+  'use strict';
+
+  var LS_KEY = 'kontrol.v3';
+  var PERIODS = ['الأولى', 'الثانية', 'الثالثة'];
+  var S = null;
+  var ui = { view: 'dashboard', date: null, period: PERIODS[0], doc: null };
+  var saveTimer = null;
+
+  /* ---------------- أيقونات ---------------- */
+  var ICON = {
+    logo: '<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M32 3l22 8v18c0 14-9.4 25.6-22 31C19.4 54.6 10 43 10 29V11l22-8z" fill="#0f7b4f"/><path d="M32 9l16 5.8V29c0 10.7-6.9 19.9-16 24.4C22.9 48.9 16 39.7 16 29V14.8L32 9z" fill="#eef8f2"/><path d="M22 31.5l6.5 6.5L43 24" stroke="#0f7b4f" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="46" cy="15" r="4.5" fill="#c9a227"/></svg>',
+    dashboard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>',
+    setup: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>',
+    classes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 12l9 4 9-4"/><path d="M3 17l9 4 9-4"/></svg>',
+    subjects: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 016.5 3H19v15H6.5A2.5 2.5 0 004 20.5V5.5z"/><path d="M19 18v3H6.5A2.5 2.5 0 014 18.5"/></svg>',
+    observers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20v-1.5a4 4 0 00-4-4H7a4 4 0 00-4 4V20"/><circle cx="9.5" cy="7.5" r="3.5"/><path d="M17 11l2 2 3.5-3.5"/></svg>',
+    absence: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 8l8 8M16 8l-8 8"/></svg>',
+    docs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg>',
+    print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="7" rx="2"/><path d="M6 16h12v5H6z"/></svg>',
+    excel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5z"/><path d="M14 3v5h5"/><path d="M9 12l5 5M14 12l-5 5"/></svg>',
+    sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13a8.5 8.5 0 11-10-10 7 7 0 0010 10z"/></svg>',
+    logout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
+    warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9L2.5 17.4A2 2 0 004.2 20.5h15.6a2 2 0 001.7-3.1L13.7 3.9a2 2 0 00-3.4 0z"/></svg>',
+    shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 8.3-7 9.9C8 20.3 5 16.5 5 12V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>',
+    bolt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>'
+  };
+
+  /* ---------------- أدوات مساعدة ---------------- */
+  function uid(p) { return p + Math.random().toString(36).slice(2, 8); }
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function byId(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+  function groupBy(arr, fn) {
+    var out = {};
+    arr.forEach(function (x) { var k = fn(x); (out[k] = out[k] || []).push(x); });
+    return out;
+  }
+  function uniq(arr) { var s = {}, o = []; arr.forEach(function (x) { if (!s[x]) { s[x] = 1; o.push(x); } }); return o; }
+  function weekday(iso) {
+    try {
+      return new Intl.DateTimeFormat('ar-EG', { weekday: 'long' }).format(new Date(iso + 'T12:00:00'));
+    } catch (e) { return ''; }
+  }
+  function fmtDate(iso) {
+    if (!iso) return '—';
+    var p = iso.split('-');
+    return weekday(iso) + ' ' + p[2] + '/' + p[1] + '/' + p[0];
+  }
+  function fmtShort(iso) { if (!iso) return '—'; var p = iso.split('-'); return p[2] + '/' + p[1]; }
+  function sessionKey(date, period) { return date + '|' + period; }
+  function toast(msg) {
+    var el = $('#toast'); if (!el) return;
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('show'); }, 2200);
+  }
+
+  /* ---------------- البيانات التجريبية ---------------- */
+  function demoState() {
+    var classes = [
+      { id: 'cls1', name: 'الصف الأول', firstSeat: 1, students: 42 },
+      { id: 'cls2', name: 'الصف الثاني', firstSeat: 43, students: 48 },
+      { id: 'cls3', name: 'الصف الثالث', firstSeat: 91, students: 45 },
+      { id: 'cls4', name: 'الصف الرابع', firstSeat: 136, students: 51 },
+      { id: 'cls5', name: 'الصف الخامس', firstSeat: 187, students: 39 },
+      { id: 'cls6', name: 'الصف السادس', firstSeat: 226, students: 44 }
+    ];
+    var subjectsList = ['اللغة العربية', 'الرياضيات', 'العلوم', 'اللغة الإنجليزية', 'الدراسات الاجتماعية', 'التربية الدينية', 'الحاسب الآلي', 'المهارات المهنية'];
+    var days = ['2027-01-10', '2027-01-11', '2027-01-12', '2027-01-13', '2027-01-14'];
+    var subjects = [];
+    var n = 0;
+    classes.forEach(function (c, ci) {
+      subjectsList.forEach(function (sn, si) {
+        n++;
+        var d = days[(si + ci) % days.length];
+        var p = PERIODS[si % 3];
+        subjects.push({
+          id: uid('s'), name: sn, classId: c.id, date: d, period: p,
+          start: p === 'الأولى' ? '08:00' : (p === 'الثانية' ? '10:30' : '13:00'),
+          duration: (sn === 'اللغة العربية' || sn === 'الرياضيات') ? 'ساعتان ونصف' : 'ساعتان'
+        });
+      });
+    });
+    var teacherSubjects = ['اللغة العربية', 'الرياضيات', 'العلوم', 'اللغة الإنجليزية', 'الدراسات الاجتماعية', 'التربية الدينية', 'الحاسب الآلي', 'المهارات المهنية'];
+    var teachers = [];
+    for (var i = 1; i <= 30; i++) {
+      teachers.push({
+        id: 't' + i,
+        code: 'ملاحظ ' + (i < 10 ? '0' + i : i),
+        subject: teacherSubjects[(i - 1) % teacherSubjects.length],
+        block1: '',
+        block2: ''
+      });
+    }
+    // موانع تجريبية: بعض الملاحظين لهم قريب في صفوف معينة
+    teachers[2].block1 = 'cls1'; teachers[7].block1 = 'cls3';
+    teachers[11].block2 = 'cls5'; teachers[19].block1 = 'cls2';
+    teachers[24].block2 = 'cls6'; teachers[27].block1 = 'cls4';
+
+    return {
+      meta: {
+        schoolName: 'مدرسة النموذج التجريبية للغات',
+        adminName: 'إدارة تعليمية تجريبية',
+        term: 'الفصل الدراسي الأول',
+        year: '2026 / 2027',
+        principal: '',
+        vicePrincipal: '',
+        controlHead: '',
+        firstObserver: '',
+        servant: '',
+        observersPerCommittee: 2,
+        capacity: 20,
+        periods: PERIODS.slice()
+      },
+      classes: classes,
+      subjects: subjects,
+      committees: [],
+      teachers: teachers,
+      assignments: {},
+      absences: [
+        { id: uid('a'), seat: 17, classId: 'cls1', committee: 1, note: '' },
+        { id: uid('a'), seat: 62, classId: 'cls2', committee: 4, note: '' }
+      ],
+      controlMembers: [
+        { id: uid('m'), name: 'عضو ١', task: 'ملاحظ أول' },
+        { id: uid('m'), name: 'عضو ٢', task: 'أمن اللجان' }
+      ],
+      users: [],
+      audit: [],
+      updatedAt: Date.now(),
+      sheetUrl: ''
+    };
+  }
+
+  /* ---------------- التخزين ---------------- */
+  function load() {
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.meta) {
+          if (!parsed.users || !parsed.users.length) parsed.users = seedUsers();
+          if (!parsed.audit) parsed.audit = [];
+          return parsed;
+        }
+      }
+    } catch (e) { }
+    var st = demoState();
+    st.users = seedUsers();
+    return st;
+  }
+  function persist() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) { }
+    var chip = $('#saveChip');
+    if (chip) {
+      chip.textContent = 'محفوظ ' + new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+      chip.classList.remove('busy');
+    }
+  }
+  function touch() {
+    S.updatedAt = Date.now();
+    var chip = $('#saveChip');
+    if (chip) { chip.textContent = 'جارٍ الحفظ…'; chip.classList.add('busy'); }
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(persist, 600);
+  }
+
+  /* ---------------- التنقل ---------------- */
+  var VIEWS = [
+    { id: 'dashboard', label: 'لوحة التحكم', icon: 'dashboard', render: renderDashboard },
+    { id: 'classes', label: 'الصفوف واللجان', icon: 'classes', render: renderClasses },
+    { id: 'subjects', label: 'المواد', icon: 'subjects', render: renderSubjects, perm: 'subjects.edit' },
+    { id: 'observers', label: 'الملاحظون', icon: 'observers', render: renderObservers, perm: 'observers.edit' },
+    { id: 'docs', label: 'المستندات', icon: 'docs', render: renderDocs },
+    { id: 'absences', label: 'الغياب', icon: 'absence', render: renderAbsences },
+    { id: 'audit', label: 'سجل التعديلات', icon: 'shield', render: renderAudit, perm: 'audit.view' },
+    { id: 'setup', label: 'الإعداد', icon: 'setup', render: renderSetup, perm: 'setup.edit' }
+  ];
+
+  function visibleViews() {
+    return VIEWS.filter(function (v) { return !v.perm || can(v.perm); });
+  }
+
+  function renderNav() {
+    var side = $('#sideNav');
+    side.innerHTML = visibleViews().map(function (v) {
+      return '<button class="nav-item' + (ui.view === v.id ? ' active' : '') + '" data-nav="' + v.id + '">' +
+        ICON[v.icon] + '<span>' + v.label + '</span></button>';
+    }).join('');
+    var lastTab = can('setup.edit') ? 'setup' : (can('audit.view') ? 'audit' : 'absences');
+    var mobileIds = ['dashboard', 'classes', can('observers.edit') ? 'observers' : 'docs', 'docs', lastTab];
+    $('#tabbar').innerHTML = mobileIds.map(function (id) {
+      var v = VIEWS.filter(function (x) { return x.id === id; })[0];
+      if (!v) return '';
+      return '<button class="tab' + (ui.view === id ? ' active' : '') + '" data-nav="' + v.id + '">' +
+        ICON[v.icon] + '<span>' + (v.id === 'setup' ? 'الإعداد' : (v.id === 'audit' ? 'السجل' : v.label.split(' ')[0])) + '</span></button>';
+    }).join('');
+    var cur = VIEWS.filter(function (x) { return x.id === ui.view; })[0];
+    $('#viewTitle').textContent = cur ? cur.label : '';
+  }
+
+  function go(view) {
+    var target = VIEWS.filter(function (v) { return v.id === view; })[0];
+    if (target && target.perm && !can(target.perm)) { deny(target.perm); view = 'dashboard'; }
+    ui.view = view;
+    $$('.view').forEach(function (s) { s.classList.toggle('hidden', s.getAttribute('data-view') !== view); });
+    renderNav();
+    renderCurrent();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function renderCurrent() {
+    var cur = VIEWS.filter(function (x) { return x.id === ui.view; })[0];
+    if (!cur) return;
+    var el = $('.view[data-view="' + ui.view + '"]');
+    el.innerHTML = cur.render();
+    Array.prototype.forEach.call(el.querySelectorAll('[data-need]'), function (n) {
+      if (!can(n.getAttribute('data-need'))) {
+        n.classList.add('locked');
+        n.setAttribute('aria-disabled', 'true');
+        if (n.tagName === 'INPUT' || n.tagName === 'SELECT') n.setAttribute('disabled', 'disabled');
+      }
+    });
+  }
+
+  /* ---------------- لوحة التحكم ---------------- */
+  function sessionsList() {
+    var map = {};
+    S.committees.forEach(function (c) {
+      var k = sessionKey(c.date, c.period);
+      if (!map[k]) map[k] = { key: k, date: c.date, period: c.period, committees: {}, students: 0 };
+      map[k].committees[c.no] = true;
+      map[k].students += c.count;
+    });
+    return Object.keys(map).map(function (k) { return map[k]; })
+      .sort(function (a, b) { return (a.date + PERIODS.indexOf(a.period)).localeCompare(b.date + PERIODS.indexOf(b.period)); });
+  }
+
+  function assignmentFor(date, period, no) { return S.assignments[sessionKey(date, period) + '|' + no] || []; }
+
+  function stats() {
+    var sessions = sessionsList();
+    var totalCommittees = 0, assigned = 0, need = 0;
+    sessions.forEach(function (s) {
+      Object.keys(s.committees).forEach(function (no) {
+        totalCommittees++;
+        need += S.meta.observersPerCommittee;
+        assigned += assignmentFor(s.date, s.period, no).length;
+      });
+    });
+    var students = S.classes.reduce(function (a, c) { return a + (+c.students || 0); }, 0);
+    return {
+      days: uniq(S.committees.map(function (c) { return c.date; })).length,
+      sessions: sessions.length,
+      committees: totalCommittees,
+      students: students,
+      observers: S.teachers.length,
+      assigned: assigned,
+      need: need,
+      pct: need ? Math.round(assigned * 100 / need) : 0
+    };
+  }
+
+  function warnings() {
+    var out = [];
+    var st = stats();
+    if (!S.committees.length) out.push({ t: 'warn', m: 'لا توجد لجان بعد. اضغط «توليد اللجان» في تبويب الصفوف واللجان لبناء اللجان من الصفوف والمواد.' });
+    if (S.committees.length && st.assigned < st.need) {
+      out.push({ t: 'warn', m: 'التوزيع ناقص: ' + (st.need - st.assigned) + ' خانة ملاحظ بدون اسم. اضغط «توزيع آلي».' });
+    }
+    var noSeat = S.classes.filter(function (c) { return !+c.firstSeat; });
+    if (noSeat.length) out.push({ t: 'bad', m: 'صفوف بدون رقم جلوس أول: ' + noSeat.map(function (c) { return c.name; }).join('، ') + '.' });
+    var noSubjects = S.classes.filter(function (c) { return !S.subjects.some(function (s) { return s.classId === c.id; }); });
+    if (noSubjects.length) out.push({ t: 'warn', m: 'صفوف بدون مواد امتحان: ' + noSubjects.map(function (c) { return c.name; }).join('، ') + '.' });
+    // تعارض: مادة المعلم هي مادة لجنة أو قريب في صف لجنته
+    var conflicts = 0;
+    sessionsList().forEach(function (s) {
+      Object.keys(s.committees).forEach(function (no) {
+        var rows = S.committees.filter(function (c) { return c.date === s.date && c.period === s.period && c.no === +no; });
+        assignmentFor(s.date, s.period, no).forEach(function (tid) {
+          var t = byId(S.teachers, tid); if (!t) return;
+          var bad = rows.some(function (r) {
+            return r.subject === t.subject || r.classId === t.block1 || r.classId === t.block2;
+          });
+          if (bad) conflicts++;
+        });
+      });
+    });
+    if (conflicts) out.push({ t: 'bad', m: conflicts + ' تعارض موانع في التوزيع الحالي. أعد التوزيع الآلي أو عدّل يدويًا.' });
+    if (!out.length) out.push({ t: 'ok', m: 'كل شيء سليم: اللجان مبنية، والتوزيع كامل، ولا تعارض في الموانع.' });
+    return out;
+  }
+
+  function renderDashboard() {
+    var st = stats();
+    var sessions = sessionsList();
+    var today = sessions.filter(function (s) { return s.date === (ui.date || (sessions[0] && sessions[0].date)); });
+    var alertHtml = warnings().map(function (a) {
+      var ic = a.t === 'ok' ? ICON.check : ICON.warn;
+      return '<div class="alert ' + a.t + '"><span class="ic">' + ic + '</span><span>' + a.m + '</span></div>';
+    }).join('');
+
+    var rows = sessions.map(function (s) {
+      var coms = Object.keys(s.committees).length;
+      var done = Object.keys(s.committees).filter(function (no) { return assignmentFor(s.date, s.period, no).length >= S.meta.observersPerCommittee; }).length;
+      return '<tr>' +
+        '<td><b>' + fmtDate(s.date) + '</b></td>' +
+        '<td>' + esc(s.period) + '</td>' +
+        '<td class="num">' + coms + '</td>' +
+        '<td class="num">' + s.students + '</td>' +
+        '<td>' + (done === coms ? '<span class="tag">مكتمل</span>' : '<span class="tag warn">' + done + ' / ' + coms + '</span>') + '</td>' +
+        '<td><button class="btn btn-ghost btn-sm" data-act="open-session" data-date="' + s.date + '" data-period="' + s.period + '">كشف الملاحظة</button></td>' +
+        '</tr>';
+    }).join('');
+
+    return '' +
+      '<div class="grid grid-4">' +
+      statCard('أيام الامتحان', st.days, 'على ' + st.sessions + ' جلسة', '') +
+      statCard('اللجان', st.committees, 'متوسط ' + (st.sessions ? Math.round(st.committees / st.sessions) : 0) + ' لجنة لكل جلسة', 'gold') +
+      statCard('الطلاب', st.students, 'في ' + S.classes.length + ' صف', 'blue') +
+      statCard('الملاحظون', st.observers, 'مُوزّع ' + st.pct + '% من الخانات', 'gray') +
+      '</div>' +
+
+      '<div class="card section-gap">' +
+      '<div class="card-head"><div class="card-title"><span class="dot"></span>حالة الكنترول</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+      '<button class="btn btn-primary btn-sm" data-act="auto-distribute" data-need="committees.generate">' + ICON.bolt + ' توزيع آلي</button>' +
+      '<button class="btn btn-ghost btn-sm" data-act="build-committees" data-need="committees.generate">توليد اللجان</button>' +
+      '</div></div>' +
+      '<div class="alerts">' + alertHtml + '</div>' +
+      '</div>' +
+
+      '<div class="card section-gap">' +
+      '<div class="card-head"><div class="card-title"><span class="dot"></span>جلسات الامتحان</div>' +
+      '<span class="card-sub">' + sessions.length + ' جلسة — ' + st.committees + ' لجنة في إجمالي الجلسات</span></div>' +
+      (sessions.length ?
+        '<div class="table-wrap"><table class="tbl"><thead><tr><th>اليوم</th><th>الفترة</th><th>لجان</th><th>طلاب</th><th>التوزيع</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+        '<div class="scroll-hint">اسحب الجدول أفقيًا لرؤية كل الأعمدة</div>'
+        : '<div class="alert warn"><span class="ic">' + ICON.warn + '</span><span>لا توجد جلسات بعد — أضف مواد الامتحان ثم اضغط «توليد اللجان».</span></div>') +
+      '</div>';
+  }
+
+  function statCard(label, value, note, cls) {
+    return '<div class="stat ' + (cls || '') + '">' +
+      '<div class="stat-label">' + label + '</div>' +
+      '<div class="stat-value">' + value + '</div>' +
+      '<div class="stat-note">' + note + '</div></div>';
+  }
+
+
+  /* ================= الإعداد ================= */
+  function renderSetup() {
+    var m = S.meta;
+    var f = function (key, label, ph, type) {
+      return '<label class="field"><span>' + label + '</span>' +
+        '<input class="input" type="' + (type || 'text') + '" data-bind="meta.' + key + '" value="' + esc(m[key]) + '" placeholder="' + (ph || '') + '"></label>';
+    };
+    return '' +
+      '<div class="card">' +
+      '<div class="card-head"><div class="card-title"><span class="dot"></span>بيانات المدرسة والامتحان</div>' +
+      '<span class="card-sub">تظهر في ترويسة كل المستندات المطبوعة</span></div>' +
+      '<div class="grid grid-3">' +
+      f('schoolName', 'اسم المدرسة', 'اسم المدرسة') +
+      f('adminName', 'الإدارة التعليمية', 'الإدارة التعليمية') +
+      f('year', 'العام الدراسي', '2026 / 2027') +
+      f('term', 'الفصل الدراسي', 'الفصل الدراسي الأول') +
+      f('controlHead', 'رئيس الكنترول', 'الاسم أو المسمى') +
+      f('firstObserver', 'المراقب الأول', 'الاسم أو المسمى') +
+      f('principal', 'مدير المدرسة', 'الاسم أو المسمى') +
+      f('vicePrincipal', 'وكيل المدرسة', 'الاسم أو المسمى') +
+      f('servant', 'عامل النوبتجي', 'الاسم أو المسمى') +
+      '</div>' +
+      '<div class="alert ok" style="margin-top:14px"><span class="ic">' + ICON.check + '</span><span>الحقول دي اختيارية — لو سيبتها فاضية، المستندات هتطبع المسمى الوظيفي فقط بدون اسم. النسخة التجريبية بدون أي أسماء أشخاص.</span></div>' +
+      '</div>' +
+
+      '<div class="card">' +
+      '<div class="card-head"><div class="card-title"><span class="dot"></span>إعدادات التوزيع</div></div>' +
+      '<div class="grid grid-2">' +
+      '<div class="field"><span>عدد الملاحظين في اللجنة</span><div class="chips">' +
+      [1, 2, 3].map(function (n) {
+        return '<button class="chip' + (m.observersPerCommittee === n ? ' active' : '') + '" data-act="set-observers" data-n="' + n + '">' + (n === 1 ? 'واحد' : n === 2 ? 'اتنين' : 'تلاتة') + '</button>';
+      }).join('') + '</div></div>' +
+      '<label class="field"><span>سعة اللجنة (طالب)</span>' +
+      '<input class="input" type="number" min="5" max="60" data-bind="meta.capacity" value="' + esc(m.capacity) + '"></label>' +
+      '</div>' +
+      '<p class="card-sub" style="margin:6px 0 0">تغيير السعة أو عدد الملاحظين يحتاج إعادة «توليد اللجان» و«توزيع آلي».</p>' +
+      '</div>' +
+
+      '<div class="card">' +
+      '<div class="card-head"><div class="card-title"><span class="dot"></span>ربط Google Sheet (اختياري)</div>' +
+      '<span class="tag">اختياري</span></div>' +
+      '<label class="field"><span>رابط نشر Apps Script (ينتهي بـ /exec)</span>' +
+      '<input class="input" data-bind="sheetUrl" value="' + esc(S.sheetUrl || '') + '" placeholder="https://script.google.com/macros/s/.../exec"></label>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+      '<button class="btn btn-primary btn-sm" data-act="sheet-load">تحميل من الشيت</button>' +
+      '<button class="btn btn-ghost btn-sm" data-act="sheet-save">حفظ إلى الشيت</button>' +
+      '</div>' +
+      '<p class="card-sub" style="margin-top:10px">من غير ربط، البيانات بتتحفظ على الجهاز نفسه (localStorage). الربط يخلي كل أجهزة المدرسة تشوف نفس البيانات.</p>' +
+      '</div>' +
+
+      '<div class="card">' +
+      '<div class="card-head"><div class="card-title"><span class="dot"></span>البيانات التجريبية</div></div>' +
+      '<p class="card-sub">النسخة دي ببيانات وهمية بالكامل: ٦ صفوف، ٣٠ ملاحظ، ٤٨ مادة. تقدر تستعيدها في أي وقت.</p>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' +
+      '<button class="btn btn-ghost btn-sm" data-act="restore-demo">استعادة البيانات التجريبية</button>' +
+      '<button class="btn btn-danger btn-sm" data-act="wipe">مسح كل البيانات</button>' +
+      '</div></div>' +
+      renderUsersCard();
+  }
+
+  /* ================= الصفوف واللجان ================= */
+  function classCommittees(cls) {
+    return Math.ceil((+cls.students || 0) / Math.max(1, +S.meta.capacity || 20));
+  }
+
+  function committeesFor(date, period) {
+    return S.committees.filter(function (c) { return c.date === date && c.period === period; });
+  }
+
+  function allDates() {
+    return uniq(S.committees.map(function (c) { return c.date; }).concat(S.subjects.map(function (s) { return s.date; }))).sort();
+  }
+
+  function currentSession() {
+    var dates = allDates();
+    if (!ui.date || dates.indexOf(ui.date) === -1) ui.date = dates[0] || null;
+    return { date: ui.date, period: ui.period };
+  }
+
+  function renderClasses() {
+    var cap = Math.max(1, +S.meta.capacity || 20);
+    var clsRows = S.classes.map(function (c) {
+      var n = classCommittees(c);
+      return '<tr>' +
+        '<td><input data-arr="classes" data-need="classes.edit" data-id="' + c.id + '" data-field="name" value="' + esc(c.name) + '"></td>' +
+        '<td><input class="num" type="number" data-arr="classes" data-need="classes.edit" data-id="' + c.id + '" data-field="firstSeat" value="' + esc(c.firstSeat) + '"></td>' +
+        '<td><input class="num" type="number" data-arr="classes" data-need="classes.edit" data-id="' + c.id + '" data-field="students" value="' + esc(c.students) + '"></td>' +
+        '<td class="num">' + n + '</td>' +
+        '<td class="num">' + (c.firstSeat ? (c.firstSeat + ' — ' + (c.firstSeat + (+c.students || 0) - 1)) : '—') + '</td>' +
+        '<td><button class="row-x" data-act="del-class" data-need="classes.edit" data-id="' + c.id + '" title="حذف">✕</button></td>' +
+        '</tr>';
+    }).join('');
+
+    var dates = allDates();
+    var cur = currentSession();
+    var dateChips = dates.map(function (d) {
+      return '<button class="chip' + (cur.date === d ? ' active' : '') + '" data-act="pick-date" data-date="' + d + '">' + fmtDate(d) + '</button>';
+    }).join('');
+    var periodChips = PERIODS.map(function (p) {
+      var n = cur.date ? committeesFor(cur.date, p).length : 0;
+      return '<button class="chip' + (cur.period === p ? ' active' : '') + '" data-act="pick-period" data-period="' + p + '">' + p + ' <small>(' + n + ')</small></button>';
+    }).join('');
+
+    var rows = cur.date ? committeesFor(cur.date, cur.period) : [];
+    var grouped = groupBy(rows, function (r) { return r.no; });
+    var nos = Object.keys(grouped).map(Number).sort(function (a, b) { return a - b; });
+
+    var cards = nos.map(function (no) {
+      var list = grouped[no];
+      var first = list[0];
+      var total = list.reduce(function (a, r) { return a + r.count; }, 0);
+      var subs = uniq(list.map(function (r) { return r.subject; })).join(' + ');
+      var classes = uniq(list.map(function (r) { return (byId(S.classes, r.classId) || {}).name || '—'; })).join(' + ');
+      var obs = assignmentFor(cur.date, cur.period, no);
+      var obsHtml = obs.length ? obs.map(function (id) {
+        var t = byId(S.teachers, id);
+        return '<span class="obs-pill">' + esc(t ? t.code : '—') + '</span>';
+      }).join('') : '<span class="obs-pill empty">بدون ملاحظ</span>';
+      while (obs.length < S.meta.observersPerCommittee) { obsHtml += '<span class="obs-pill empty">خانة فاضية</span>'; obs = obs.concat(['']); }
+
+      var selectOpts = '<option value="">— اختر ملاحظ —</option>' + S.teachers.map(function (t) {
+        return '<option value="' + t.id + '">' + esc(t.code) + ' — ' + esc(t.subject) + '</option>';
+      }).join('');
+
+      var selects = '';
+      for (var i = 0; i < S.meta.observersPerCommittee; i++) {
+        var curId = assignmentFor(cur.date, cur.period, no)[i] || '';
+        selects += '<select class="select" style="padding:6px 8px;font-size:12px" data-act="set-observer" data-date="' + cur.date + '" data-period="' + cur.period + '" data-no="' + no + '" data-idx="' + i + '">' +
+          selectOpts.replace('value="' + curId + '"', 'value="' + curId + '" selected') + '</select>';
+      }
+
+      return '<div class="com">' +
+        '<div class="com-top"><span class="com-no">لجنة ' + no + '</span>' +
+        '<span class="tag">' + total + ' طالب</span></div>' +
+        '<div class="com-meta">' +
+        '<span><b>' + esc(subs) + '</b></span>' +
+        '<span>' + esc(classes) + '</span>' +
+        '<span>أرقام الجلوس: <b>' + list.map(function (r) { return 'من ' + r.from + ' إلى ' + r.to; }).join(' / ') + '</b></span>' +
+        '<span>' + esc(first.room || ('قاعة ' + no)) + ' — ' + esc(first.floor || 'الدور الأول') + '</span>' +
+        '</div>' +
+        '<div class="com-obs">' + obsHtml + '</div>' +
+        '<div style="display:flex;flex-direction:column;gap:6px">' + selects + '</div>' +
+        '<div class="com-actions">' +
+        '<button class="btn btn-ghost btn-sm" data-act="print-session">طباعة كشف اليوم</button>' +
+        '<button class="row-x" data-act="del-committee" data-need="committees.generate" data-date="' + cur.date + '" data-period="' + cur.period + '" data-no="' + no + '" title="حذف اللجنة">✕</button>' +
+        '</div></div>';
+    }).join('');
+
+    return '' +
+      '<div class="card">' +
+      '<div class="card-head"><div class="card-title"><span class="dot"></span>الصفوف</div>' +
+      '<button class="btn btn-ghost btn-sm" data-act="add-class" data-need="classes.edit">' + ICON.plus + ' إضافة صف</button></div>' +
+      '<div class="table-wrap"><table class="tbl"><thead><tr><th>اسم الصف</th><th>أول رقم جلوس</th><th>عدد الطلاب</th><th>عدد اللجان</th><th>نطاق أرقام الجلوس</th><th></th></tr></thead><tbody>' +
+      clsRows + '</tbody></table></div>' +
+      '<div class="scroll-hint">اسحب الجدول أفقيًا لرؤية كل الأعمدة</div>' +
+      '<p class="card-sub" style="margin-top:10px">عدد اللجان وعدد الطلاب بيتحسبوا تلقائيًا من سعة اللجنة (' + cap + ' طالب) — مش محتاج تحسبهم بنفسك.</p>' +
+      '</div>' +
+
+      '<div class="card">' +
+      '<div class="card-head"><div class="card-title"><span class="dot"></span>اللجان</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+      '<button class="btn btn-primary btn-sm" data-act="build-committees" data-need="committees.generate">' + ICON.bolt + ' توليد اللجان</button>' +
+      '<button class="btn btn-ghost btn-sm" data-act="auto-distribute" data-need="committees.generate">توزيع آلي</button>' +
+      '<button class="btn btn-danger btn-sm" data-act="clear-committees" data-need="committees.generate">مسح اللجان</button>' +
+      '</div></div>' +
+      (dates.length ?
+        '<div class="chips" style="margin-bottom:10px">' + dateChips + '</div>' +
+        '<div class="chips" style="margin-bottom:14px">' + periodChips + '</div>' +
+        (nos.length ? '<div class="committees">' + cards + '</div>'
+          : '<div class="alert warn"><span class="ic">' + ICON.warn + '</span><span>مفيش لجان في الفترة دي. اضغط «توليد اللجان».</span></div>')
+        : '<div class="alert warn"><span class="ic">' + ICON.warn + '</span><span>أضف مواد الامتحان أولًا من تبويب «المواد».</span></div>') +
+      '</div>';
+  }
+
+  /* ================= المواد ================= */
+  function renderSubjects() {
+    var clsOpts = function (sel) {
+      return S.classes.map(function (c) {
+        return '<option value="' + c.id + '"' + (c.id === sel ? ' selected' : '') + '>' + esc(c.name) + '</option>';
+      }).join('');
+    };
+    var perOpts = function (sel) {
+      return PERIODS.map(function (p) {
+        return '<option value="' + p + '"' + (p === sel ? ' selected' : '') + '>' + p + '</option>';
+      }).join('');
+    };
+    var rows = S.subjects.slice().sort(function (a, b) {
+      return (a.date + PERIODS.indexOf(a.period)).localeCompare(b.date + PERIODS.indexOf(b.period));
+    }).map(function (s) {
+      return '<tr>' +
+        '<td><input data-arr="subjects" data-need="subjects.edit" data-id="' + s.id + '" data-field="name" value="' + esc(s.name) + '"></td>' +
+        '<td><select data-arr="subjects" data-need="subjects.edit" data-id="' + s.id + '" data-field="classId">' + clsOpts(s.classId) + '</select></td>' +
+        '<td><input type="date" data-arr="subjects" data-need="subjects.edit" data-id="' + s.id + '" data-field="date" value="' + esc(s.date) + '"></td>' +
+        '<td><select data-arr="subjects" data-need="subjects.edit" data-id="' + s.id + '" data-field="period">' + perOpts(s.period) + '</select></td>' +
+        '<td><input type="time" data-arr="subjects" data-need="subjects.edit" data-id="' + s.id + '" data-field="start" value="' + esc(s.start) + '"></td>' +
+        '<td><input data-arr="subjects" data-need="subjects.edit" data-id="' + s.id + '" data-field="duration" value="' + esc(s.duration) + '"></td>' +
+        '<td><button class="row-x" data-act="del-subject" data-need="subjects.edit" data-id="' + s.id + '">✕</button></td>' +
+        '</tr>';
+    }).join('');
+
+    return '' +
+      '<div class="card">' +
+      '<div class="card-head"><div class="card-title"><span class="dot"></span>جدول المواد</div>' +
+      '<div style="display:flex;gap:8px">' +
+      '<button class="btn btn-primary btn-sm" data-act="add-subject" data-need="subjects.edit">' + ICON.plus + ' إضافة مادة</button>' +
+      '</div></div>' +
+      '<div class="table-wrap"><table class="tbl"><thead><tr><th>المادة</th><th>الصف</th><th>التاريخ</th><th>الفترة</th><th>الساعة</th><th>زمن الإجابة</th><th></th></tr></thead><tbody>' +
+      (rows || '<tr><td colspan="7" style="text-align:center;color:var(--muted)">لا توجد مواد</td></tr>') +
+      '</tbody></table></div>' +
+      '<div class="scroll-hint">اسحب الجدول أفقيًا لرؤية كل الأعمدة</div>' +
+      '<p class="card-sub" style="margin-top:10px">جدول المواد هو مصدر جلسات الامتحان: كل مادة بتولّد لجنة (أو أكتر) في يومها وفترتها. بعد أي تعديل اضغط «توليد اللجان».</p>' +
+      '</div>';
+  }
+
+  /* ================= بناء اللجان والتوزيع ================= */
+  function buildCommittees(silent) {
+    var cap = Math.max(1, +S.meta.capacity || 20);
+    var bySession = groupBy(S.subjects.filter(function (s) { return s.date && s.period; }), function (s) { return sessionKey(s.date, s.period); });
+    var out = [];
+    Object.keys(bySession).forEach(function (k) {
+      var list = bySession[k].slice().sort(function (a, b) {
+        var ai = S.classes.findIndex(function (c) { return c.id === a.classId; });
+        var bi = S.classes.findIndex(function (c) { return c.id === b.classId; });
+        return ai - bi;
+      });
+      var room = 0, used = 0;
+      list.forEach(function (sub) {
+        used = cap; /* كل مادة/صف تبدأ لجنة جديدة — ممنوع صفين في نفس اللجنة */
+        var cls = byId(S.classes, sub.classId);
+        if (!cls) return;
+        var remaining = +cls.students || 0;
+        var seat = +cls.firstSeat || 0;
+        if (!remaining) return;
+        while (remaining > 0) {
+          if (room === 0 || used >= cap) { room++; used = 0; }
+          var take = Math.min(remaining, cap - used);
+          out.push({
+            id: uid('c'), date: sub.date, period: sub.period, no: room,
+            classId: cls.id, subject: sub.name,
+            from: seat, to: seat + take - 1, count: take,
+            room: 'قاعة ' + room,
+            floor: room <= 6 ? 'الدور الأول' : (room <= 12 ? 'الدور الثاني' : 'الدور الثالث')
+          });
+          seat += take; remaining -= take; used += take;
+        }
+      });
+    });
+    S.committees = out;
+    S.assignments = {};
+    touch();
+    if (!silent) toast('تم توليد ' + out.length + ' لجنة في ' + Object.keys(bySession).length + ' جلسة');
+  }
+
+  function clearAssignments() {
+    S.assignments = {};
+    touch();
+  }
+
+  function teacherAllowed(t, rows) {
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      if (r.subject === t.subject) return false;
+      if (t.block1 && r.classId === t.block1) return false;
+      if (t.block2 && r.classId === t.block2) return false;
+    }
+    return true;
+  }
+
+  function distribute(silent) {
+    var need = Math.max(1, +S.meta.observersPerCommittee || 2);
+    var load = {};
+    S.teachers.forEach(function (t) { load[t.id] = 0; });
+    var assignments = {};
+    var sessions = sessionsList();
+    var unfilled = 0;
+
+    sessions.forEach(function (s) {
+      var used = {};
+      var rows = committeesFor(s.date, s.period);
+      var grouped = groupBy(rows, function (r) { return r.no; });
+      var nos = Object.keys(grouped).map(Number).sort(function (a, b) { return a - b; });
+      nos.forEach(function (no) {
+        var comRows = grouped[no];
+        var chosen = [];
+        var pool = S.teachers.filter(function (t) {
+          return !used[t.id] && teacherAllowed(t, comRows);
+        });
+        pool.sort(function (a, b) {
+          if (load[a.id] !== load[b.id]) return load[a.id] - load[b.id];
+          return String(a.code).localeCompare(String(b.code), 'ar');
+        });
+        while (chosen.length < need && pool.length) {
+          var t = pool.shift();
+          chosen.push(t.id); used[t.id] = 1; load[t.id]++;
+        }
+        if (chosen.length < need) unfilled += (need - chosen.length);
+        assignments[sessionKey(s.date, s.period) + '|' + no] = chosen;
+      });
+    });
+
+    S.assignments = assignments;
+    touch();
+    if (!silent) {
+      toast(unfilled ? ('تم التوزيع — ' + unfilled + ' خانة لم يتم ملؤها (موانع أو نقص ملاحظين)') : 'تم التوزيع الآلي بعدالة على كل اللجان');
+    }
+    return unfilled;
+  }
+
+  function teacherLoad() {
+    var load = {};
+    S.teachers.forEach(function (t) { load[t.id] = { sessions: {}, count: 0 }; });
+    Object.keys(S.assignments).forEach(function (k) {
+      var parts = k.split('|');
+      var sk = parts[0] + '|' + parts[1];
+      (S.assignments[k] || []).forEach(function (id) {
+        if (!load[id]) load[id] = { sessions: {}, count: 0 };
+        load[id].count++;
+        load[id].sessions[sk] = 1;
+      });
+    });
+    return load;
+  }
+
+  /* ================= الملاحظون والموانع ================= */
+  function renderObservers() {
+    var load = teacherLoad();
+    var st = stats();
+    var clsOpts = function (sel) {
+      return '<option value="">لا يوجد مانع</option>' + S.classes.map(function (c) {
+        return '<option value="' + c.id + '"' + (c.id === sel ? ' selected' : '') + '>' + esc(c.name) + '</option>';
+      }).join('');
+    };
+    var subjOpts = function (sel) {
+      var list = uniq(S.subjects.map(function (s) { return s.name; }).concat(S.teachers.map(function (t) { return t.subject; })));
+      return list.map(function (n) {
+        return '<option value="' + esc(n) + '"' + (n === sel ? ' selected' : '') + '>' + esc(n) + '</option>';
+      }).join('');
+    };
+
+    var teacherRows = S.teachers.map(function (t) {
+      var l = load[t.id] || { count: 0, sessions: {} };
+      return '<tr>' +
+        '<td><input data-arr="teachers" data-id="' + t.id + '" data-field="code" value="' + esc(t.code) + '"></td>' +
+        '<td><select data-arr="teachers" data-id="' + t.id + '" data-field="subject">' + subjOpts(t.subject) + '</select></td>' +
+        '<td><select data-arr="teachers" data-id="' + t.id + '" data-field="block1">' + clsOpts(t.block1) + '</select></td>' +
+        '<td><select data-arr="teachers" data-id="' + t.id + '" data-field="block2">' + clsOpts(t.block2) + '</select></td>' +
+        '<td class="num">' + l.count + '</td>' +
+        '<td class="num">' + Object.keys(l.sessions).length + '</td>' +
+        '<td><button class="row-x" data-act="del-teacher" data-need="observers.edit" data-id="' + t.id + '">✕</button></td>' +
+        '</tr>';
+    }).join('');
+
+    var loads = S.teachers.map(function (t) { return (load[t.id] || { count: 0 }).count; });
+    var maxLoad = Math.max.apply(null, loads.concat([0]));
+    var minLoad = Math.min.apply(null, loads.concat([0]));
+
+    var fairRows = S.teachers.slice().sort(function (a, b) {
+      return (load[b.id] || { count: 0 }).count - (load[a.id] || { count: 0 }).count;
+    }).map(function (t) {
+      var l = load[t.id] || { count: 0, sessions: {} };
+      var status = l.count === 0 ? '<span class="tag bad">غير مستخدم</span>'
+        : (l.count === maxLoad && maxLoad !== minLoad ? '<span class="tag warn">حمل أعلى</span>' : '<span class="tag">متوازن</span>');
+      return '<tr><td>' + esc(t.code) + '</td><td>' + esc(t.subject) + '</td>' +
+        '<td class="num">' + l.count + '</td><td class="num">' + Object.keys(l.sessions).length + '</td><td>' + status + '</td></tr>';
+    }).join('');
+
+    var pct = st.need ? Math.round(st.assigned * 100 / st.need) : 0;
+
+    return '' +
+      '<div class="card">' +
+      '<div class="card-head"><div class="card-title"><span class="dot"></span>التوزيع</div>' +
+      '<span class="card-sub">' + st.assigned + ' / ' + st.need + ' خانة (' + pct + '%)</span></div>' +
+      '<div class="grid grid-2">' +
+      '<div class="field"><span>عدد الملاحظين في اللجنة</span><div class="chips">' +
+      [1, 2, 3].map(function (n) {
+        return '<button class="chip' + (S.meta.observersPerCommittee === n ? ' active' : '') + '" data-act="set-observers" data-n="' + n + '">' + (n === 1 ? 'واحد' : n === 2 ? 'اتنين' : 'تلاتة') + '</button>';
+      }).join('') + '</div></div>' +
+      '<div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap">' +
+      '<button class="btn btn-primary btn-sm" data-act="auto-distribute" data-need="committees.generate">' + ICON.bolt + ' توزيع آلي عادل</button>' +
+      '<button class="btn btn-ghost btn-sm" data-act="clear-assignments" data-need="committees.generate">مسح التوزيع</button>' +
+      '</div>' +
+      '</div>' +
+      '<p class="card-sub" style="margin-top:10px">القاعدة: مفيش ملاحظ في لجنة فيها مادته، ولا في لجنة فيها صف ليه قريب فيه (الموانع)، ومفيش ملاحظ في لجنتين في نفس الفترة، والحمل بيتوزع بالتساوي.</p>' +
+      '</div>' +
+
+      '<div class="card">' +
+      '<div class="card-head"><div class="card-title"><span class="dot"></span>الملاحظون والموانع</div>' +
+      '<button class="btn btn-ghost btn-sm" data-act="add-teacher" data-need="observers.edit">' + ICON.plus + ' إضافة ملاحظ</button></div>' +
+      '<div class="table-wrap"><table class="tbl"><thead><tr><th>الاسم / الكود</th><th>مادة المعلم</th><th>مانع من صف</th><th>مانع من صف تاني</th><th>لجان</th><th>جلسات</th><th></th></tr></thead><tbody>' +
+      (teacherRows || '<tr><td colspan="7" style="text-align:center;color:var(--muted)">لا يوجد ملاحظون</td></tr>') +
+      '</tbody></table></div>' +
+      '<div class="scroll-hint">اسحب الجدول أفقيًا لرؤية كل الأعمدة</div>' +
+      '</div>' +
+
+      '<div class="card">' +
+      '<div class="card-head"><div class="card-title"><span class="dot"></span>كشف عدالة التوزيع</div>' +
+      '<span class="card-sub">أعلى حمل ' + maxLoad + ' — أقل حمل ' + minLoad + '</span></div>' +
+      '<div class="table-wrap"><table class="tbl"><thead><tr><th>الملاحظ</th><th>المادة</th><th>عدد اللجان</th><th>عدد الجلسات</th><th>الحالة</th></tr></thead><tbody>' +
+      fairRows + '</tbody></table></div>' +
+      '</div>';
+  }
+
+  /* ================= الغياب ================= */
+  function renderAbsences() {
+    var clsOpts = function (sel) {
+      return S.classes.map(function (c) {
+        return '<option value="' + c.id + '"' + (c.id === sel ? ' selected' : '') + '>' + esc(c.name) + '</option>';
+      }).join('');
+    };
+    var rows = S.absences.map(function (a) {
+      return '<tr>' +
+        '<td><input class="num" type="number" data-arr="absences" data-id="' + a.id + '" data-field="seat" value="' + esc(a.seat) + '"></td>' +
+        '<td><select data-arr="absences" data-id="' + a.id + '" data-field="classId">' + clsOpts(a.classId) + '</select></td>' +
+        '<td><input class="num" type="number" data-arr="absences" data-id="' + a.id + '" data-field="committee" value="' + esc(a.committee) + '"></td>' +
+        '<td><input data-arr="absences" data-id="' + a.id + '" data-field="note" value="' + esc(a.note) + '" placeholder="ملاحظة"></td>' +
+        '<td><button class="row-x" data-act="del-absence" data-id="' + a.id + '">✕</button></td>' +
+        '</tr>';
+    }).join('');
+
+    return '' +
+      '<div class="card">' +
+      '<div class="card-head"><div class="card-title"><span class="dot"></span>غياب التلاميذ</div>' +
+      '<div style="display:flex;gap:8px">' +
+      '<button class="btn btn-ghost btn-sm" data-act="add-absence">' + ICON.plus + ' إضافة غائب</button>' +
+      '<button class="btn btn-primary btn-sm" data-act="open-doc" data-doc="absence">طباعة كشف الغياب</button>' +
+      '</div></div>' +
+      '<div class="table-wrap"><table class="tbl"><thead><tr><th>رقم الجلوس</th><th>الصف</th><th>رقم اللجنة</th><th>ملاحظة</th><th></th></tr></thead><tbody>' +
+      (rows || '<tr><td colspan="5" style="text-align:center;color:var(--muted)">لا يوجد غياب مسجّل</td></tr>') +
+      '</tbody></table></div>' +
+      '<p class="card-sub" style="margin-top:10px">التلميذ بيتعرّف برقم الجلوس — مفيش أسماء طلبة في النسخة دي.</p>' +
+      '</div>';
+  }
+
+  /* ================= المستندات ================= */
+  var DOCS = [
+    { id: 'cover', name: 'غلاف الحافظة', desc: 'غلاف أعمال الكنترول للعام الدراسي', group: 'الحافظة' },
+    { id: 'schedule', name: 'جدول الامتحان العام', desc: 'المواد باليوم لكل صف في جدول واحد', group: 'الحافظة' },
+    { id: 'dayCover', name: 'غلاف اليوم', desc: 'غلاف جلسات يوم محدد', group: 'الحافظة' },
+    { id: 'observation', name: 'كشف ملاحظة اللجان', desc: 'اللجان والملاحظون والتوقيعات ليوم وفترة', group: 'الكشوف' },
+    { id: 'fairness', name: 'كشف عدالة التوزيع', desc: 'حمل كل ملاحظ وعدد لجانه وجلساته', group: 'الكشوف' },
+    { id: 'absence', name: 'غياب التلاميذ', desc: 'الغائبون بأرقام الجلوس واللجان', group: 'الكشوف' },
+    { id: 'guide', name: 'دليل اللجان', desc: 'أرقام اللجان والقاعات والأدوار', group: 'الكشوف' },
+    { id: 'handover', name: 'حافظة تسليم أوراق الإجابة', desc: 'تسليم أوراق كل لجنة بالتوقيع', group: 'المحاضر' },
+    { id: 'minutesOpen', name: 'محضر فتح حجرة الكنترول', desc: 'محضر رسمي بفتح الحجرة', group: 'المحاضر' },
+    { id: 'minutesClose', name: 'محضر غلق حجرة الكنترول', desc: 'محضر رسمي بغلق الحجرة', group: 'المحاضر' },
+    { id: 'safe', name: 'محضر فتح وغلق دولاب الأسئلة', desc: 'فتح الدولاب وغلق', group: 'المحاضر' },
+    { id: 'envelope', name: 'محضر فتح مظروف', desc: 'فتح مظروف أسئلة لجنة', group: 'المحاضر' },
+    { id: 'declarations', name: 'إقرار موانع الملاحظين', desc: 'إقرار بتوقيع كل ملاحظ', group: 'الإقرارات والتعليمات' },
+    { id: 'instructions', name: 'تعليمات الملاحظين والمصححين', desc: 'تعليمات رسمية للتوزيع', group: 'الإقرارات والتعليمات' },
+    { id: 'duties', name: 'التكليفات والمهام', desc: 'أعضاء لجنة النظام والمراقبة ومهامهم', group: 'الإقرارات والتعليمات' }
+  ];
+
+  function paperHead() {
+    var m = S.meta;
+    return '<div class="doc-head"><div class="r">' + esc(m.adminName || 'الإدارة التعليمية') + '<br>' + esc(m.schoolName || 'المدرسة') + '</div>' +
+      '<div class="l">' + esc(m.term || '') + '<br>العام الدراسي ' + esc(m.year || '') + '</div></div>';
+  }
+  function signRow(items) {
+    return '<div class="sign-row">' + items.map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('') + '</div>';
+  }
+  function docWrap(title, inner, signs) {
+    return paperHead() + '<div class="doc-title">' + esc(title) + '</div>' + inner +
+      signRow(signs || ['رئيس الكنترول', 'المراقب الأول', 'عضو لجنة النظام والمراقبة']);
+  }
+  function observerNames(date, period, no) {
+    return assignmentFor(date, period, no).map(function (id) { var t = byId(S.teachers, id); return t ? t.code : ''; }).filter(Boolean);
+  }
+
+  function buildDoc(id) {
+    var cur = currentSession();
+    var m = S.meta;
+
+    if (id === 'cover') {
+      return docWrap('حافظة أعمال الكنترول', '' +
+        '<table><tr><th>المدرسة</th><td>' + esc(m.schoolName) + '</td><th>الإدارة</th><td>' + esc(m.adminName) + '</td></tr>' +
+        '<tr><th>الفصل الدراسي</th><td>' + esc(m.term) + '</td><th>العام الدراسي</th><td>' + esc(m.year) + '</td></tr>' +
+        '<tr><th>عدد الصفوف</th><td>' + S.classes.length + '</td><th>عدد الطلاب</th><td>' + stats().students + '</td></tr>' +
+        '<tr><th>أيام الامتحان</th><td>' + stats().days + '</td><th>عدد اللجان</th><td>' + stats().committees + '</td></tr></table>' +
+        '<p style="margin-top:14px;text-align:center">تحتوي هذه الحافظة على: جدول الامتحان العام، أكياس الأسئلة، كشوف الملاحظة، كشوف الغياب، أوراق الإجابة، والمحاضر الرسمية.</p>',
+        ['رئيس الكنترول', 'المراقب الأول']);
+    }
+
+    if (id === 'schedule') {
+      var dates = uniq(S.subjects.map(function (s) { return s.date; })).sort();
+      var head = '<tr><th>اليوم والتاريخ</th>' + S.classes.map(function (c) { return '<th>' + esc(c.name) + '</th>'; }).join('') + '</tr>';
+      var body = dates.map(function (d) {
+        return '<tr><td><b>' + fmtDate(d) + '</b></td>' + S.classes.map(function (c) {
+          var list = S.subjects.filter(function (s) { return s.date === d && s.classId === c.id; });
+          return '<td>' + (list.length ? list.map(function (s) { return esc(s.name) + '<br><small>' + esc(s.period) + ' — ' + esc(s.start) + '</small>'; }).join('<hr style="border:none;border-top:1px dashed #cbd8d1">') : '—') + '</td>';
+        }).join('') + '</tr>';
+      }).join('');
+      return docWrap('جدول الامتحان العام', '<table>' + head + body + '</table>', ['رئيس الكنترول', 'المراقب الأول']);
+    }
+
+    if (id === 'dayCover') {
+      var rows = cur.date ? committeesFor(cur.date, cur.period) : [];
+      var nos = uniq(rows.map(function (r) { return r.no; })).sort(function (a, b) { return a - b; });
+      return docWrap('غلاف يوم ' + (cur.date ? fmtDate(cur.date) : ''), '' +
+        '<table><tr><th>الفترة</th><td>' + esc(cur.period) + '</td><th>عدد اللجان</th><td>' + nos.length + '</td></tr>' +
+        '<tr><th>عدد الطلاب</th><td>' + rows.reduce(function (a, r) { return a + r.count; }, 0) + '</td><th>عدد الملاحظين</th><td>' + (nos.length * (+m.observersPerCommittee || 2)) + '</td></tr></table>' +
+        '<p style="margin-top:12px">يُسلَّم هذا الغلاف مع أكياس الأسئلة الخاصة بالفترة ' + esc(cur.period) + '.</p>',
+        ['رئيس الكنترول', 'المراقب الأول']);
+    }
+
+    if (id === 'observation') {
+      var rows2 = cur.date ? committeesFor(cur.date, cur.period) : [];
+      var grouped = groupBy(rows2, function (r) { return r.no; });
+      var nos2 = Object.keys(grouped).map(Number).sort(function (a, b) { return a - b; });
+      var body2 = nos2.map(function (no) {
+        var list = grouped[no];
+        var names = observerNames(cur.date, cur.period, no);
+        var cells = list.map(function (r, i) {
+          var cls = byId(S.classes, r.classId);
+          return '<tr>' + (i === 0 ? '<td rowspan="' + list.length + '"><b>' + no + '</b></td><td rowspan="' + list.length + '">' + esc(cur.period) + '</td>' : '') +
+            '<td>' + esc(cls ? cls.name : '') + '</td><td>' + esc(r.subject) + '</td>' +
+            '<td>من ' + r.from + ' إلى ' + r.to + '</td><td>' + r.count + '</td>' +
+            (i === 0 ? '<td rowspan="' + list.length + '">' + (names[0] || '................') + '</td><td rowspan="' + list.length + '">' + (names[1] || '................') + '</td><td rowspan="' + list.length + '"></td><td rowspan="' + list.length + '"></td>' : '') +
+            '</tr>';
+        }).join('');
+        return cells;
+      }).join('');
+      return docWrap('كشف ملاحظة', '' +
+        '<p style="text-align:center">امتحان يوم <b>' + (cur.date ? fmtDate(cur.date) : '') + '</b> — الفترة <b>' + esc(cur.period) + '</b></p>' +
+        '<table><tr><th>لجنة</th><th>الفترة</th><th>الصف</th><th>المادة</th><th>أرقام الجلوس</th><th>العدد</th><th>الملاحظ الأول</th><th>الملاحظ الثاني</th><th>التوقيع</th><th>ملاحظات</th></tr>' +
+        (body2 || '<tr><td colspan="10">لا توجد لجان في هذه الفترة</td></tr>') + '</table>' +
+        '<table style="margin-top:14px"><tr><th>م</th><th>الاسم</th><th>التوقيع</th><th>ملاحظات</th></tr>' +
+        '<tr><td colspan="4" style="background:#f4f8f5"><b>الأمن</b></td></tr>' +
+        '<tr><td>1</td><td></td><td></td><td></td></tr>' +
+        '<tr><td>2</td><td></td><td></td><td></td></tr>' +
+        '<tr><td colspan="4" style="background:#f4f8f5"><b>الاحتياطي</b></td></tr>' +
+        '<tr><td>1</td><td></td><td></td><td></td></tr>' +
+        '<tr><td colspan="4" style="background:#f4f8f5"><b>مراقب الدور</b></td></tr>' +
+        '<tr><td>1</td><td></td><td></td><td></td></tr></table>',
+        ['رئيس الكنترول', 'المراقب الأول']);
+    }
+
+    if (id === 'fairness') {
+      var load = teacherLoad();
+      var rows3 = S.teachers.slice().sort(function (a, b) { return (load[b.id] || { count: 0 }).count - (load[a.id] || { count: 0 }).count; }).map(function (t, i) {
+        var l = load[t.id] || { count: 0, sessions: {} };
+        return '<tr><td>' + (i + 1) + '</td><td>' + esc(t.code) + '</td><td>' + esc(t.subject) + '</td><td>' + l.count + '</td><td>' + Object.keys(l.sessions).length + '</td><td></td></tr>';
+      }).join('');
+      return docWrap('كشف عدالة التوزيع والموانع', '' +
+        '<table><tr><th>م</th><th>الملاحظ</th><th>المادة</th><th>عدد اللجان</th><th>عدد الجلسات</th><th>ملاحظات</th></tr>' + rows3 + '</table>',
+        ['رئيس الكنترول', 'المراقب الأول', 'عضو لجنة النظام']);
+    }
+
+    if (id === 'absence') {
+      var rows4 = S.absences.map(function (a, i) {
+        var cls = byId(S.classes, a.classId);
+        return '<tr><td>' + (i + 1) + '</td><td>' + esc(a.seat) + '</td><td>' + esc(cls ? cls.name : '') + '</td><td>' + esc(a.committee) + '</td><td>' + esc(a.note || '') + '</td></tr>';
+      }).join('');
+      return docWrap('كشف غياب التلاميذ', '' +
+        '<p style="text-align:center">يوم <b>' + (cur.date ? fmtDate(cur.date) : '') + '</b> — الفترة <b>' + esc(cur.period) + '</b></p>' +
+        '<table><tr><th>م</th><th>رقم الجلوس</th><th>الصف</th><th>رقم اللجنة</th><th>ملاحظات</th></tr>' + (rows4 || '<tr><td colspan="5">لا يوجد غياب</td></tr>') + '</table>',
+        ['رئيس الكنترول', 'المراقب الأول', 'مسئول الإحصاء']);
+    }
+
+    if (id === 'guide') {
+      var rows5 = S.committees.slice().sort(function (a, b) {
+        return (a.date + PERIODS.indexOf(a.period) + String(a.no).padStart(3, '0')).localeCompare(b.date + PERIODS.indexOf(b.period) + String(b.no).padStart(3, '0'));
+      }).map(function (r, i) {
+        var cls = byId(S.classes, r.classId);
+        return '<tr><td>' + (i + 1) + '</td><td>' + fmtShort(r.date) + '</td><td>' + esc(r.period) + '</td><td><b>' + r.no + '</b></td><td>' + esc(r.room) + '</td><td>' + esc(r.floor) + '</td><td>' + esc(cls ? cls.name : '') + '</td><td>' + r.from + ' — ' + r.to + '</td></tr>';
+      }).join('');
+      return docWrap('دليل اللجان', '' +
+        '<table><tr><th>م</th><th>التاريخ</th><th>الفترة</th><th>اللجنة</th><th>القاعة</th><th>الدور</th><th>الصف</th><th>أرقام الجلوس</th></tr>' + rows5 + '</table>',
+        ['رئيس الكنترول', 'المراقب الأول']);
+    }
+
+    if (id === 'handover') {
+      var rows6 = uniq(S.committees.filter(function (r) { return r.date === cur.date && r.period === cur.period; }).map(function (r) { return r.no; })).sort(function (a, b) { return a - b; }).map(function (no, i) {
+        return '<tr><td>' + (i + 1) + '</td><td>' + no + '</td><td>' + esc(cur.period) + '</td><td></td><td></td><td></td></tr>';
+      }).join('');
+      return docWrap('حافظة تسليم أوراق الإجابة', '' +
+        '<p style="text-align:center">يوم <b>' + (cur.date ? fmtDate(cur.date) : '') + '</b> — الفترة <b>' + esc(cur.period) + '</b></p>' +
+        '<table><tr><th>م</th><th>رقم اللجنة</th><th>الفترة</th><th>عدد الأوراق</th><th>اسم المستلم</th><th>التوقيع</th></tr>' + rows6 + '</table>',
+        ['رئيس الكنترول', 'المراقب الأول', 'مسئول الأمن']);
+    }
+
+    if (id === 'minutesOpen' || id === 'minutesClose') {
+      var isOpen = id === 'minutesOpen';
+      return docWrap(isOpen ? 'محضر فتح حجرة الكنترول' : 'محضر غلق حجرة الكنترول', '' +
+        '<p>في يوم <b>' + (cur.date ? fmtDate(cur.date) : '................') + '</b> الموافق الساعة <b>..............</b>، اجتمعت لجنة النظام والمراقبة برئاسة رئيس الكنترول، وتم ' + (isOpen ? 'فتح' : 'غلق') + ' حجرة الكنترول بحضور الأعضاء الموقعين أدناه.</p>' +
+        '<p>' + (isOpen ? 'وقد تبين أن الحجرة بحالة جيدة، وأن أكياس الأسئلة مغلقة بالشمع الأحمر وسليمة، ولم يُلاحظ أي شيء يستدعي الشك.' : 'وقد تم التأكد من غلق جميع أكياس أوراق الإجابة وترقيمها وحفظها داخل الدولاب الحديدي، وتسليم المفاتيح لرئيس الكنترول.') + '</p>' +
+        '<p>وقد تم إثبات ذلك في هذا المحضر للعلم والعمل بموجبه.</p>' +
+        '<table style="margin-top:12px"><tr><th>م</th><th>الاسم</th><th>الصفة</th><th>التوقيع</th></tr>' +
+        [1, 2, 3, 4, 5].map(function (i) { return '<tr><td>' + i + '</td><td></td><td></td><td></td></tr>'; }).join('') + '</table>',
+        ['رئيس الكنترول', 'المراقب الأول']);
+    }
+
+    if (id === 'safe') {
+      return docWrap('محضر فتح وغلق دولاب الأسئلة', '' +
+        '<p>في يوم <b>' + (cur.date ? fmtDate(cur.date) : '................') + '</b> الساعة <b>..............</b>، تم فتح دولاب حفظ الأسئلة بحضور رئيس الكنترول والمراقب الأول وعضو لجنة النظام، وتبين أن الأظرف سليمة ومغلقة بالشمع الأحمر وأعدادها مطابقة للسجلات.</p>' +
+        '<p>وبعد انتهاء أعمال الفترة تم غلق الدولاب مرة أخرى ووضع الشمع الأحمر عليه، وحُفظت المفاتيح مع رئيس الكنترول.</p>' +
+        '<table style="margin-top:12px"><tr><th>م</th><th>الاسم</th><th>التوقيع</th><th>ملاحظات</th></tr>' +
+        [1, 2, 3].map(function (i) { return '<tr><td>' + i + '</td><td></td><td></td><td></td></tr>'; }).join('') + '</table>',
+        ['رئيس الكنترول', 'المراقب الأول']);
+    }
+
+    if (id === 'envelope') {
+      return docWrap('محضر فتح مظروف أسئلة', '' +
+        '<table><tr><th>اليوم</th><td>' + (cur.date ? fmtDate(cur.date) : '') + '</td><th>الفترة</th><td>' + esc(cur.period) + '</td></tr>' +
+        '<tr><th>رقم اللجنة</th><td>..............</td><th>المادة</th><td>..............</td></tr></table>' +
+        '<p style="margin-top:12px">تم فتح المظروف بحضور الملاحظين الموقعين أدناه، وتبين أن عدد الأوراق مطابق لعدد الطلاب الحاضرين، ولم يُلاحظ أي تلاعب أو نقص.</p>' +
+        '<table style="margin-top:12px"><tr><th>م</th><th>الاسم</th><th>التوقيع</th><th>ملاحظات</th></tr>' +
+        [1, 2].map(function (i) { return '<tr><td>' + i + '</td><td></td><td></td><td></td></tr>'; }).join('') + '</table>',
+        ['الملاحظ الأول', 'الملاحظ الثاني', 'مراقب الدور']);
+    }
+
+    if (id === 'declarations') {
+      var rows7 = S.teachers.map(function (t, i) {
+        var b1 = t.block1 ? (byId(S.classes, t.block1) || {}).name : 'لا يوجد';
+        var b2 = t.block2 ? (byId(S.classes, t.block2) || {}).name : 'لا يوجد';
+        return '<tr><td>' + (i + 1) + '</td><td>' + esc(t.code) + '</td><td>' + esc(t.subject) + '</td><td>' + esc(b1) + '</td><td>' + esc(b2) + '</td><td></td></tr>';
+      }).join('');
+      return docWrap('إقرار موانع الملاحظين', '' +
+        '<p>أقر أنا الموقع أدناه بأنه لا يوجد لديّ أقارب من الدرجة الأولى أو الثانية في الصفوف الموضحة، وأن مادتي ليست ضمن مواد اللجان التي ألاحظها، وأتحمل مسئولية صحة هذا الإقرار.</p>' +
+        '<table><tr><th>م</th><th>الاسم</th><th>المادة</th><th>مانع صف</th><th>مانع صف آخر</th><th>التوقيع</th></tr>' + rows7 + '</table>',
+        ['رئيس الكنترول', 'المراقب الأول']);
+    }
+
+    if (id === 'instructions') {
+      return docWrap('تعليمات هامة للملاحظين والمصححين', '' +
+        '<ol>' +
+        '<li>الحضور قبل بدء الفترة بثلاثين دقيقة على الأقل، والتوقيع في كشف الحضور.</li>' +
+        '<li>الالتزام باللجنة المكلف بها، وعدم الانتقال بين اللجان إلا بإذن من رئيس الكنترول.</li>' +
+        '<li>فتح مظروف الأسئلة أمام الطلاب، والتأكد من مطابقة عدد الأوراق لعدد الحاضرين.</li>' +
+        '<li>عدم استخدام الهاتف المحمول داخل اللجنة، وعدم إعطاء أي إرشادات للطلاب.</li>' +
+        '<li>تحرير محضر غياب الطلاب، وتسليمه لمراقب الدور في نهاية الفترة.</li>' +
+        '<li>تسليم أوراق الإجابة كاملة ومرتبة حسب أرقام الجلوس إلى حجرة الكنترول.</li>' +
+        '<li>التوقيع على كشف الملاحظة ومحضر الفتح والغلق.</li>' +
+        '<li>عند وجود أي مشكلة يتم إبلاغ رئيس الكنترول فورًا دون التصرف منفردًا.</li>' +
+        '</ol>',
+        ['رئيس الكنترول', 'المراقب الأول']);
+    }
+
+    if (id === 'duties') {
+      var rows8 = S.controlMembers.map(function (mbr, i) {
+        return '<tr><td>' + (i + 1) + '</td><td>' + esc(mbr.name) + '</td><td>' + esc(mbr.task) + '</td><td></td></tr>';
+      }).join('');
+      return docWrap('التكليفات والمهام', '' +
+        '<table><tr><th>م</th><th>الاسم</th><th>المهمة المكلف بها</th><th>التوقيع</th></tr>' + (rows8 || '<tr><td colspan="4">لا توجد تكليفات</td></tr>') + '</table>',
+        ['رئيس الكنترول', 'المراقب الأول']);
+    }
+
+    return '<p>مستند غير معروف</p>';
+  }
+
+  function renderDocs() {
+    var groups = groupBy(DOCS, function (d) { return d.group; });
+    var html = Object.keys(groups).map(function (g) {
+      return '<div class="card"><div class="card-head"><div class="card-title"><span class="dot"></span>' + g + '</div></div>' +
+        '<div class="docs-grid">' + groups[g].map(function (d) {
+          return '<button class="doc-card" data-act="open-doc" data-doc="' + d.id + '">' +
+            '<span class="di">' + ICON.docs + '</span>' +
+            '<span class="doc-name">' + esc(d.name) + '</span>' +
+            '<span class="doc-desc">' + esc(d.desc) + '</span></button>';
+        }).join('') + '</div></div>';
+    }).join('');
+
+    var cur = currentSession();
+    return '<div class="card">' +
+      '<div class="card-head"><div class="card-title"><span class="dot"></span>اليوم والفترة</div>' +
+      '<span class="card-sub">المستندات اللي بتحتاج يوم وفترة بتاخدهم من هنا</span></div>' +
+      '<div class="chips">' + allDates().map(function (d) {
+        return '<button class="chip' + (cur.date === d ? ' active' : '') + '" data-act="pick-date" data-date="' + d + '">' + fmtDate(d) + '</button>';
+      }).join('') + '</div>' +
+      '<div class="chips" style="margin-top:8px">' + PERIODS.map(function (p) {
+        return '<button class="chip' + (cur.period === p ? ' active' : '') + '" data-act="pick-period" data-period="' + p + '">' + p + '</button>';
+      }).join('') + '</div></div>' + html;
+  }
+
+  function openDoc(id) {
+    var meta = DOCS.filter(function (d) { return d.id === id; })[0];
+    ui.doc = id;
+    $('#docTitle').textContent = meta ? meta.name : 'مستند';
+    $('#docPaper').innerHTML = buildDoc(id);
+    $('#docOverlay').classList.remove('hidden');
+  }
+  function closeDoc() { $('#docOverlay').classList.add('hidden'); ui.doc = null; }
+
+  function printCurrentDoc() {
+    var html = $('#docPaper').innerHTML;
+    if (!html) return;
+    $('#printArea').innerHTML = '<div class="paper">' + html + '</div>';
+    window.print();
+  }
+
+  /* ================= تصدير Excel ================= */
+  function exportExcel() {
+    var rows = [];
+    rows.push('<h3>الصفوف</h3><table><tr><th>الصف</th><th>أول رقم جلوس</th><th>الطلاب</th><th>اللجان</th></tr>' +
+      S.classes.map(function (c) { return '<tr><td>' + esc(c.name) + '</td><td>' + c.firstSeat + '</td><td>' + c.students + '</td><td>' + classCommittees(c) + '</td></tr>'; }).join('') + '</table>');
+    rows.push('<h3>اللجان</h3><table><tr><th>التاريخ</th><th>الفترة</th><th>اللجنة</th><th>الصف</th><th>المادة</th><th>من</th><th>إلى</th><th>العدد</th><th>القاعة</th><th>الملاحظون</th></tr>' +
+      S.committees.map(function (c) {
+        var cls = byId(S.classes, c.classId);
+        return '<tr><td>' + c.date + '</td><td>' + esc(c.period) + '</td><td>' + c.no + '</td><td>' + esc(cls ? cls.name : '') + '</td><td>' + esc(c.subject) + '</td><td>' + c.from + '</td><td>' + c.to + '</td><td>' + c.count + '</td><td>' + esc(c.room) + '</td><td>' + esc(observerNames(c.date, c.period, c.no).join(' / ')) + '</td></tr>';
+      }).join('') + '</table>');
+    rows.push('<h3>الملاحظون</h3><table><tr><th>الملاحظ</th><th>المادة</th><th>مانع 1</th><th>مانع 2</th><th>عدد اللجان</th></tr>' +
+      S.teachers.map(function (t) {
+        var l = teacherLoad()[t.id] || { count: 0 };
+        return '<tr><td>' + esc(t.code) + '</td><td>' + esc(t.subject) + '</td><td>' + esc((byId(S.classes, t.block1) || {}).name || '') + '</td><td>' + esc((byId(S.classes, t.block2) || {}).name || '') + '</td><td>' + l.count + '</td></tr>';
+      }).join('') + '</table>');
+
+    var html = '<html dir="rtl"><head><meta charset="utf-8"><style>body{font-family:Arial}table{border-collapse:collapse}td,th{border:1px solid #999;padding:4px;font-size:12px}</style></head><body>' + rows.join('') + '</body></html>';
+    var blob = new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'kontrol-export.xls';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    toast('تم تجهيز ملف Excel');
+  }
+
+  /* ================= الصلاحيات والحسابات ================= */
+  /* تشفير كلمات السر: PBKDF2-HMAC-SHA256 (تنفيذ JS خالص — يشتغل أوفلاين وعلى file://) */
+
+  var K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ];
+
+  function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+
+  function sha256Bytes(bytes) {
+    var h = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    var l = bytes.length;
+    var withPad = new Uint8Array((((l + 9) >> 6) + 1) << 6);
+    withPad.set(bytes);
+    withPad[l] = 0x80;
+    var bitLen = l * 8;
+    var dv = new DataView(withPad.buffer);
+    dv.setUint32(withPad.length - 4, bitLen >>> 0, false);
+    dv.setUint32(withPad.length - 8, Math.floor(bitLen / 4294967296), false);
+    var w = new Array(64);
+    for (var i = 0; i < withPad.length; i += 64) {
+      for (var t = 0; t < 16; t++) w[t] = dv.getUint32(i + t * 4, false);
+      for (t = 16; t < 64; t++) {
+        var s0 = rotr(w[t - 15], 7) ^ rotr(w[t - 15], 18) ^ (w[t - 15] >>> 3);
+        var s1 = rotr(w[t - 2], 17) ^ rotr(w[t - 2], 19) ^ (w[t - 2] >>> 10);
+        w[t] = (w[t - 16] + s0 + w[t - 7] + s1) | 0;
+      }
+      var a = h[0], b = h[1], c = h[2], d = h[3], e = h[4], f = h[5], g = h[6], hh = h[7];
+      for (t = 0; t < 64; t++) {
+        var S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        var ch = (e & f) ^ (~e & g);
+        var t1 = (hh + S1 + ch + K[t] + w[t]) | 0;
+        var S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        var maj = (a & b) ^ (a & c) ^ (b & c);
+        var t2 = (S0 + maj) | 0;
+        hh = g; g = f; f = e; e = (d + t1) | 0;
+        d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      h[0] = (h[0] + a) | 0; h[1] = (h[1] + b) | 0; h[2] = (h[2] + c) | 0; h[3] = (h[3] + d) | 0;
+      h[4] = (h[4] + e) | 0; h[5] = (h[5] + f) | 0; h[6] = (h[6] + g) | 0; h[7] = (h[7] + hh) | 0;
+    }
+    var out = new Uint8Array(32);
+    var odv = new DataView(out.buffer);
+    for (i = 0; i < 8; i++) odv.setUint32(i * 4, h[i] >>> 0, false);
+    return out;
+  }
+
+  function hmacSha256(key, msg) {
+    if (key.length > 64) key = sha256Bytes(key);
+    var k = new Uint8Array(64); k.set(key);
+    var o = new Uint8Array(64), inn = new Uint8Array(64);
+    for (var i = 0; i < 64; i++) { o[i] = k[i] ^ 0x5c; inn[i] = k[i] ^ 0x36; }
+    var inner = new Uint8Array(64 + msg.length);
+    inner.set(inn); inner.set(msg, 64);
+    var ih = sha256Bytes(inner);
+    var outer = new Uint8Array(64 + 32);
+    outer.set(o); outer.set(ih, 64);
+    return sha256Bytes(outer);
+  }
+
+  function strBytes(s) {
+    var utf8 = unescape(encodeURIComponent(s));
+    var b = new Uint8Array(utf8.length);
+    for (var i = 0; i < utf8.length; i++) b[i] = utf8.charCodeAt(i);
+    return b;
+  }
+
+  function toHex(bytes) {
+    var s = '';
+    for (var i = 0; i < bytes.length; i++) s += ('0' + bytes[i].toString(16)).slice(-2);
+    return s;
+  }
+
+  var PBKDF_ITER = 10000;
+
+  function hashPassword(password, saltHex, iter) {
+    var salt = new Uint8Array(saltHex.match(/.{2}/g).map(function (h) { return parseInt(h, 16); }));
+    var pass = strBytes(password);
+    var it = iter || PBKDF_ITER;
+    var block = new Uint8Array(salt.length + 4);
+    block.set(salt);
+    block[salt.length + 3] = 1;
+    var u = hmacSha256(pass, block);
+    var out = u.slice(0);
+    for (var i = 1; i < it; i++) {
+      u = hmacSha256(pass, u);
+      for (var j = 0; j < 32; j++) out[j] ^= u[j];
+    }
+    return toHex(out);
+  }
+
+  function randHex(n) {
+    var b = new Uint8Array(n);
+    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(b);
+    else for (var i = 0; i < n; i++) b[i] = Math.floor(Math.random() * 256);
+    return toHex(b);
+  }
+
+  /* ---------------- المستخدمون ---------------- */
+  var ROLES = { admin: 'مدير', control: 'كنترول' };
+  var SESSION_MIN = 30; /* دقائق خمول */
+
+  function makeUser(username, role, password) {
+    var salt = randHex(16);
+    return {
+      id: uid('u'), username: username, role: role, salt: salt, iter: PBKDF_ITER,
+      hash: hashPassword(password, salt, PBKDF_ITER),
+      active: true, createdAt: new Date().toISOString(), lastLogin: ''
+    };
+  }
+
+  function seedUsers() {
+    return [
+      makeUser('manager', 'admin', 'Manager@2027'),
+      makeUser('control', 'control', 'Control@2027')
+    ];
+  }
+
+  function findUser(username) {
+    var u = String(username || '').trim().toLowerCase();
+    return (S.users || []).filter(function (x) { return x.username.toLowerCase() === u; })[0] || null;
+  }
+
+  /* ---------------- الجلسة ---------------- */
+  var SESSION_KEY = 'kontrol.session';
+  var session = null;
+
+  function saveSession() {
+    try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (e) { }
+  }
+  function readSession() {
+    try {
+      var raw = sessionStorage.getItem(SESSION_KEY);
+      if (!raw) return null;
+      var s = JSON.parse(raw);
+      if (!s || !s.u || !s.exp || Date.now() > s.exp) return null;
+      return s;
+    } catch (e) { return null; }
+  }
+  function clearSession() {
+    session = null;
+    try { sessionStorage.removeItem(SESSION_KEY); } catch (e) { }
+  }
+  var lastTouch = 0;
+  function touchSession() {
+    if (!session) return;
+    var now = Date.now();
+    if (now - lastTouch < 60000 && session.exp - now > (SESSION_MIN - 5) * 60000) return;
+    lastTouch = now;
+    session.exp = now + SESSION_MIN * 60000;
+    saveSession();
+  }
+
+  function doLogin(username, password) {
+    var u = findUser(username);
+    if (!u || !u.active) return { ok: false, msg: 'اسم المستخدم غير موجود أو موقوف' };
+    var h = hashPassword(password, u.salt, u.iter);
+    if (h !== u.hash) return { ok: false, msg: 'كلمة المرور غير صحيحة' };
+    session = { u: u.username, r: u.role, exp: Date.now() + SESSION_MIN * 60000 };
+    saveSession();
+    u.lastLogin = new Date().toISOString();
+    persist();
+    audit('دخول', 'تسجيل دخول (' + ROLES[u.role] + ')');
+    return { ok: true, user: u };
+  }
+
+  function doLogout(reason) {
+    if (session) audit('خروج', reason || 'تسجيل خروج');
+    clearSession();
+    $('#appShell').classList.add('hidden');
+    $('#loginScreen').classList.remove('hidden');
+    $('#loginPass').value = '';
+    var err = $('#loginError');
+    if (reason === 'timeout') { err.textContent = 'انتهت الجلسة بعد ' + SESSION_MIN + ' دقيقة خمول — سجّل الدخول من جديد'; err.classList.remove('hidden'); }
+    else err.classList.add('hidden');
+  }
+
+  function currentUser() { return session ? findUser(session.u) : null; }
+  function role() { return session ? session.r : ''; }
+
+  /* ---------------- الصلاحيات ---------------- */
+  var PERMS = {
+    admin: ['setup.edit', 'classes.edit', 'subjects.edit', 'observers.edit', 'committees.generate',
+      'assignments.edit', 'absences.edit', 'docs.print', 'export', 'users.manage', 'audit.view'],
+    control: ['assignments.edit', 'absences.edit', 'docs.print', 'export']
+  };
+
+  function can(perm) {
+    if (!perm) return true;
+    if (!session) return false;
+    var list = PERMS[session.r] || [];
+    return list.indexOf(perm) !== -1;
+  }
+
+  var PERM_LABEL = {
+    'setup.edit': 'الإعداد',
+    'classes.edit': 'تعديل الصفوف',
+    'subjects.edit': 'تعديل المواد',
+    'observers.edit': 'تعديل الملاحظين والموانع',
+    'committees.generate': 'توليد أو إعادة توزيع اللجان',
+    'users.manage': 'إدارة المستخدمين',
+    'audit.view': 'سجل التعديلات'
+  };
+
+  function deny(perm) {
+    var what = PERM_LABEL[perm] || 'العملية';
+    toast('مش من صلاحيتك — ' + what + ' للمدير بس');
+    audit('محاولة مرفوضة', what + ' — مرفوضة');
+  }
+
+  /* ---------------- سجل التعديلات ---------------- */
+  var AUDIT_MAX = 400;
+
+  function audit(action, detail) {
+    if (!S) return;
+    if (!S.audit) S.audit = [];
+    S.audit.unshift({
+      id: uid('log'), ts: new Date().toISOString(),
+      user: session ? session.u : '—',
+      role: session ? ROLES[session.r] : '—',
+      action: action, detail: detail || ''
+    });
+    if (S.audit.length > AUDIT_MAX) S.audit.length = AUDIT_MAX;
+    persist();
+  }
+
+  function fmtTime(iso) {
+    try {
+      var d = new Date(iso);
+      return d.toLocaleDateString('ar-EG', { day: '2-digit', month: '2-digit' }) + ' — ' +
+        d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+    } catch (e) { return iso; }
+  }
+
+  /* ---------------- شاشة سجل التعديلات ---------------- */
+  function renderAudit() {
+    var list = (S.audit || []);
+    var rows = list.map(function (a) {
+      return '<tr>' +
+        '<td class="num" style="white-space:nowrap">' + fmtTime(a.ts) + '</td>' +
+        '<td><b>' + esc(a.user) + '</b></td>' +
+        '<td><span class="tag' + (a.role === 'مدير' ? '' : ' warn') + '">' + esc(a.role) + '</span></td>' +
+        '<td>' + esc(a.action) + '</td>' +
+        '<td style="color:var(--muted)">' + esc(a.detail) + '</td>' +
+        '</tr>';
+    }).join('');
+    return '' +
+      '<div class="card">' +
+      '<div class="card-head"><div><h3 class="card-title">سجل التعديلات</h3>' +
+      '<span class="card-sub">' + list.length + ' حركة — بيتسجل تلقائيًا كل تعديل أو محاولة مرفوضة</span></div>' +
+      (list.length ? '<button class="btn btn-ghost btn-sm" data-act="audit-clear" data-need="users.manage">مسح السجل</button>' : '') +
+      '</div>' +
+      '<div class="table-wrap"><table class="tbl"><thead><tr><th>الوقت</th><th>المستخدم</th><th>الدور</th><th>العملية</th><th>التفاصيل</th></tr></thead><tbody>' +
+      (rows || '<tr><td colspan="5" style="text-align:center;color:var(--muted)">السجل فاضي</td></tr>') +
+      '</tbody></table></div>' +
+      '</div>';
+  }
+
+  /* ---------------- إدارة المستخدمين (للمدير) ---------------- */
+  function renderUsersCard() {
+    var users = (S.users || []);
+    var rows = users.map(function (u) {
+      var isMe = session && session.u === u.username;
+      return '<tr>' +
+        '<td><b>' + esc(u.username) + '</b>' + (isMe ? ' <span class="tag">أنت</span>' : '') + '</td>' +
+        '<td><select data-act="user-role" data-id="' + u.id + '" data-need="users.manage"' + (isMe ? ' disabled' : '') + '>' +
+        '<option value="admin"' + (u.role === 'admin' ? ' selected' : '') + '>مدير</option>' +
+        '<option value="control"' + (u.role === 'control' ? ' selected' : '') + '>كنترول</option>' +
+        '</select></td>' +
+        '<td>' + (u.active ? '<span class="tag">نشط</span>' : '<span class="tag warn">موقوف</span>') + '</td>' +
+        '<td style="color:var(--muted); white-space:nowrap">' + (u.lastLogin ? fmtTime(u.lastLogin) : '—') + '</td>' +
+        '<td style="white-space:nowrap">' +
+        '<button class="btn btn-ghost btn-sm" data-act="user-pass" data-id="' + u.id + '" data-need="users.manage">تغيير كلمة السر</button> ' +
+        (isMe ? '' : '<button class="btn btn-ghost btn-sm" data-act="user-toggle" data-id="' + u.id + '" data-need="users.manage">' + (u.active ? 'إيقاف' : 'تنشيط') + '</button> ' +
+          '<button class="btn btn-ghost btn-sm" data-act="user-del" data-id="' + u.id + '" data-need="users.manage" style="color:var(--danger)">حذف</button>') +
+        '</td>' +
+        '</tr>';
+    }).join('');
+
+    return '' +
+      '<div class="card">' +
+      '<div class="card-head"><div><h3 class="card-title">المستخدمون والصلاحيات</h3>' +
+      '<span class="card-sub">المدير: كل حاجة — الكنترول: اللجان والغياب والطباعة والتصدير بس</span></div></div>' +
+      '<div class="table-wrap"><table class="tbl"><thead><tr><th>اسم المستخدم</th><th>الدور</th><th>الحالة</th><th>آخر دخول</th><th></th></tr></thead><tbody>' +
+      rows + '</tbody></table></div>' +
+      '<div class="form-grid" style="margin-top:14px">' +
+      '<label class="field"><span>اسم مستخدم جديد</span><input class="input" id="newUserName" autocomplete="off" placeholder="مثال: control2"></label>' +
+      '<label class="field"><span>الدور</span><select class="input" id="newUserRole"><option value="control">كنترول</option><option value="admin">مدير</option></select></label>' +
+      '<label class="field"><span>كلمة السر (8 حروف على الأقل)</span><input class="input" id="newUserPass" type="password" autocomplete="new-password"></label>' +
+      '<div class="field" style="align-self:end"><button class="btn btn-primary" data-act="user-add" data-need="users.manage">إضافة مستخدم</button></div>' +
+      '</div>' +
+      '<p class="card-sub" style="margin-top:10px">كلمات السر متخزنة مشفّرة (PBKDF2-SHA256) ومفيش أي طريقة لعرضها — لو حد نسيها بيتعمل له كلمة سر جديدة.</p>' +
+      '</div>';
+  }
+
+  /* ================= ربط الشيت (اختياري) ================= */
+  function jsonp(url, params, cb) {
+    var name = 'kcb' + Math.random().toString(36).slice(2);
+    var script = document.createElement('script');
+    var qs = Object.keys(params).map(function (k) { return k + '=' + encodeURIComponent(params[k]); }).join('&');
+    window[name] = function (data) { try { cb(null, data); } catch (e) { } delete window[name]; script.remove(); };
+    script.onerror = function () { cb(new Error('net')); delete window[name]; script.remove(); };
+    script.src = url + (url.indexOf('?') === -1 ? '?' : '&') + qs + '&callback=' + name;
+    document.body.appendChild(script);
+  }
+
+  function sheetLoad() {
+    var url = (S.sheetUrl || '').trim();
+    if (!url) { toast('أضف رابط النشر /exec أولًا من تبويب الإعداد'); return; }
+    toast('جارٍ التحميل من الشيت…');
+    jsonp(url, { action: 'get' }, function (err, data) {
+      if (err || !data) { toast('تعذر الاتصال بالشيت'); return; }
+      if (data.ok && data.state) {
+        S = data.state;
+        persist(); renderNav(); renderCurrent();
+        toast('تم تحميل البيانات من الشيت');
+      } else {
+        toast(data.message || 'الشيت فاضي — احفظ أولًا');
+      }
+    });
+  }
+
+  function sheetSave() {
+    var url = (S.sheetUrl || '').trim();
+    if (!url) { toast('أضف رابط النشر /exec أولًا'); return; }
+    var f = document.createElement('form');
+    f.method = 'POST'; f.action = url; f.target = 'sheetSink';
+    f.style.display = 'none';
+    var i = document.createElement('input');
+    i.type = 'hidden'; i.name = 'payload'; i.value = JSON.stringify({ action: 'save', state: S });
+    f.appendChild(i);
+    document.body.appendChild(f); f.submit();
+    setTimeout(function () { f.remove(); }, 3000);
+    toast('تم إرسال البيانات للشيت');
+  }
+
+  /* ================= الأحداث ================= */
+  function setPath(path, value) {
+    var parts = path.split('.');
+    var obj = S;
+    for (var i = 0; i < parts.length - 1; i++) obj = obj[parts[i]];
+    obj[parts[parts.length - 1]] = value;
+  }
+
+  function handleUpdate(el, isChange) {
+    var needEl = el.getAttribute('data-need');
+    if (needEl && !can(needEl)) { deny(needEl); renderCurrent(); return true; }
+    var bind = el.getAttribute('data-bind');
+    if (bind) {
+      var v = el.value;
+      if (el.type === 'number') v = v === '' ? '' : +v;
+      setPath(bind, v);
+      touch();
+      if (isChange) { renderNav(); renderCurrent(); }
+      return true;
+    }
+    var arr = el.getAttribute('data-arr');
+    if (arr) {
+      var item = byId(S[arr] || [], el.getAttribute('data-id'));
+      if (!item) return false;
+      var field = el.getAttribute('data-field');
+      var val = el.value;
+      if (el.type === 'number') val = val === '' ? '' : +val;
+      item[field] = val;
+      touch();
+      if (isChange) renderCurrent();
+      return true;
+    }
+    return false;
+  }
+
+  document.addEventListener('input', function (e) {
+    var el = e.target;
+    if (!el || !el.getAttribute) return;
+    if (el.getAttribute('data-act') === 'set-observer') return;
+    handleUpdate(el, false);
+  });
+
+  document.addEventListener('change', function (e) {
+    var el = e.target;
+    if (!el || !el.getAttribute) return;
+    if (el.getAttribute('data-act') === 'user-role') {
+      if (!can('users.manage')) { deny('users.manage'); renderCurrent(); return; }
+      var ru = (S.users || []).filter(function (u) { return u.id === el.getAttribute('data-id'); })[0];
+      if (!ru) return;
+      ru.role = el.value;
+      persist(); audit('تغيير دور', ru.username + ' → ' + ROLES[ru.role]); renderCurrent(); toast('تم تحديث الدور');
+      return;
+    }
+    if (el.getAttribute('data-act') === 'set-observer') {
+      var k = sessionKey(el.getAttribute('data-date'), el.getAttribute('data-period')) + '|' + el.getAttribute('data-no');
+      var list = (S.assignments[k] || []).slice();
+      var idx = +el.getAttribute('data-idx');
+      while (list.length < idx) list.push('');
+      list[idx] = el.value;
+      S.assignments[k] = list.filter(function (x) { return x !== undefined; });
+      touch(); renderCurrent();
+      audit('تعديل ملاحظ في لجنة', el.getAttribute('data-date') + ' — ' + el.getAttribute('data-period') + ' — لجنة ' + el.getAttribute('data-no'));
+      return;
+    }
+    handleUpdate(el, true);
+  });
+
+  document.addEventListener('click', function (e) {
+    var nav = e.target.closest('[data-nav]');
+    if (nav) { go(nav.getAttribute('data-nav')); return; }
+    var el = e.target.closest('[data-act]');
+    if (!el) return;
+    var act = el.getAttribute('data-act');
+    var need = el.getAttribute('data-need');
+    if (need && !can(need)) { deny(need); return; }
+    if (ACTION_LOG[act]) audit(ACTION_LOG[act], auditDetail(act, el));
+
+    if (act === 'add-class') {
+      var nextSeat = S.classes.reduce(function (a, c) { return Math.max(a, (+c.firstSeat || 0) + (+c.students || 0)); }, 1);
+      S.classes.push({ id: uid('cls'), name: 'صف جديد', firstSeat: nextSeat, students: 0 });
+      touch(); renderCurrent();
+    } else if (act === 'del-class') {
+      var cid = el.getAttribute('data-id');
+      S.classes = S.classes.filter(function (c) { return c.id !== cid; });
+      S.subjects = S.subjects.filter(function (s) { return s.classId !== cid; });
+      S.committees = S.committees.filter(function (c) { return c.classId !== cid; });
+      touch(); renderCurrent();
+    } else if (act === 'add-subject') {
+      S.subjects.push({ id: uid('s'), name: 'مادة جديدة', classId: (S.classes[0] || {}).id || '', date: (allDates()[0] || new Date().toISOString().slice(0, 10)), period: PERIODS[0], start: '08:00', duration: 'ساعتان' });
+      touch(); renderCurrent();
+    } else if (act === 'del-subject') {
+      var sid = el.getAttribute('data-id');
+      S.subjects = S.subjects.filter(function (s) { return s.id !== sid; });
+      touch(); renderCurrent();
+    } else if (act === 'build-committees') {
+      buildCommittees(); distribute(true); renderCurrent();
+    } else if (act === 'clear-committees') {
+      S.committees = []; S.assignments = {}; touch(); renderCurrent(); toast('تم مسح اللجان');
+    } else if (act === 'del-committee') {
+      var d = el.getAttribute('data-date'), p = el.getAttribute('data-period'), no = +el.getAttribute('data-no');
+      S.committees = S.committees.filter(function (c) { return !(c.date === d && c.period === p && c.no === no); });
+      delete S.assignments[sessionKey(d, p) + '|' + no];
+      touch(); renderCurrent();
+    } else if (act === 'auto-distribute') {
+      if (!S.committees.length) { buildCommittees(true); }
+      var unfilled = distribute(false);
+      renderCurrent();
+    } else if (act === 'clear-assignments') {
+      clearAssignments(); renderCurrent(); toast('تم مسح التوزيع');
+    } else if (act === 'set-observers') {
+      S.meta.observersPerCommittee = +el.getAttribute('data-n');
+      distribute(true); touch(); renderCurrent();
+      toast('عدد الملاحظين في اللجنة: ' + S.meta.observersPerCommittee + ' — وأُعيد التوزيع');
+    } else if (act === 'add-teacher') {
+      S.teachers.push({ id: uid('t'), code: 'ملاحظ جديد', subject: (S.subjects[0] || {}).name || '', block1: '', block2: '' });
+      touch(); renderCurrent();
+    } else if (act === 'del-teacher') {
+      var tid = el.getAttribute('data-id');
+      S.teachers = S.teachers.filter(function (t) { return t.id !== tid; });
+      Object.keys(S.assignments).forEach(function (k) {
+        S.assignments[k] = (S.assignments[k] || []).filter(function (x) { return x !== tid; });
+      });
+      touch(); renderCurrent();
+    } else if (act === 'add-absence') {
+      S.absences.push({ id: uid('a'), seat: '', classId: (S.classes[0] || {}).id || '', committee: '', note: '' });
+      touch(); renderCurrent();
+    } else if (act === 'del-absence') {
+      var aid = el.getAttribute('data-id');
+      S.absences = S.absences.filter(function (a) { return a.id !== aid; });
+      touch(); renderCurrent();
+    } else if (act === 'pick-date') {
+      ui.date = el.getAttribute('data-date'); renderCurrent();
+    } else if (act === 'pick-period') {
+      ui.period = el.getAttribute('data-period'); renderCurrent();
+    } else if (act === 'open-session') {
+      ui.date = el.getAttribute('data-date'); ui.period = el.getAttribute('data-period');
+      openDoc('observation');
+    } else if (act === 'print-session') {
+      openDoc('observation');
+    } else if (act === 'open-doc') {
+      openDoc(el.getAttribute('data-doc'));
+    } else if (act === 'restore-demo') {
+      if (confirm('استعادة البيانات التجريبية؟ أي تعديلات حالية هتتمسح.')) {
+        S = demoState(); buildCommittees(true); distribute(true); persist(); renderNav(); renderCurrent();
+        toast('تم استعادة البيانات التجريبية');
+      }
+    } else if (act === 'wipe') {
+      if (confirm('مسح كل البيانات؟')) {
+        S = demoState(); S.classes = []; S.subjects = []; S.committees = []; S.teachers = []; S.assignments = {}; S.absences = [];
+        persist(); renderCurrent(); toast('تم المسح');
+      }
+    } else if (act === 'sheet-load') {
+      sheetLoad();
+    } else if (act === 'sheet-save') {
+      sheetSave();
+    } else if (act === 'theme') {
+      toggleTheme();
+    } else if (act === 'logout') {
+      doLogout();
+    } else if (act === 'user-add') {
+      addUser();
+    } else if (act === 'user-del') {
+      var du = (S.users || []).filter(function (u) { return u.id === el.getAttribute('data-id'); })[0];
+      if (!du) return;
+      if (confirm('حذف المستخدم «' + du.username + '»؟')) {
+        S.users = S.users.filter(function (u) { return u.id !== du.id; });
+        persist(); audit('حذف مستخدم', du.username); renderCurrent();
+      }
+    } else if (act === 'user-toggle') {
+      var tu = (S.users || []).filter(function (u) { return u.id === el.getAttribute('data-id'); })[0];
+      if (!tu) return;
+      tu.active = !tu.active;
+      persist(); audit(tu.active ? 'تنشيط مستخدم' : 'إيقاف مستخدم', tu.username); renderCurrent();
+    } else if (act === 'user-pass') {
+      var pu = (S.users || []).filter(function (u) { return u.id === el.getAttribute('data-id'); })[0];
+      if (!pu) return;
+      var np = prompt('كلمة سر جديدة للمستخدم «' + pu.username + '» (8 حروف على الأقل):');
+      if (np === null) return;
+      if (String(np).length < 8) { toast('كلمة السر قصيرة — 8 حروف على الأقل'); return; }
+      pu.salt = randHex(16); pu.iter = PBKDF_ITER; pu.hash = hashPassword(np, pu.salt, pu.iter);
+      persist(); audit('تغيير كلمة سر', pu.username); renderCurrent(); toast('تم تغيير كلمة السر');
+    } else if (act === 'audit-clear') {
+      if (!can('users.manage')) { deny('users.manage'); return; }
+      if (confirm('مسح سجل التعديلات بالكامل؟')) {
+        S.audit = []; persist(); audit('مسح السجل', 'تم مسح سجل التعديلات'); renderCurrent();
+      }
+    }
+  });
+
+  /* ================= الوضع الليلي ================= */
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
+    try { localStorage.setItem('kontrol.theme', t); } catch (e) { }
+    var b = $('#themeBtn');
+    if (b) b.innerHTML = (t === 'dark' ? ICON.sun : ICON.moon) + '<span>' + (t === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي') + '</span>';
+  }
+  function toggleTheme() {
+    var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(cur);
+  }
+
+  /* ================= سجل الحركات ================= */
+  var ACTION_LOG = {
+    'add-class': 'إضافة صف', 'del-class': 'حذف صف',
+    'add-subject': 'إضافة مادة', 'del-subject': 'حذف مادة',
+    'build-committees': 'توليد اللجان', 'clear-committees': 'مسح اللجان', 'del-committee': 'حذف لجنة',
+    'auto-distribute': 'توزيع آلي', 'clear-assignments': 'مسح التوزيع', 'set-observers': 'تغيير عدد الملاحظين',
+    'add-teacher': 'إضافة ملاحظ', 'del-teacher': 'حذف ملاحظ',
+    'add-absence': 'إضافة غياب', 'del-absence': 'حذف غياب',
+    'restore-demo': 'استعادة البيانات التجريبية', 'wipe': 'مسح كل البيانات',
+    'sheet-save': 'حفظ على الشيت', 'sheet-load': 'تحميل من الشيت'
+  };
+
+  function auditDetail(act, el) {
+    var parts = [];
+    if (el.getAttribute('data-date')) parts.push(el.getAttribute('data-date'));
+    if (el.getAttribute('data-period')) parts.push(el.getAttribute('data-period'));
+    if (el.getAttribute('data-no')) parts.push('لجنة ' + el.getAttribute('data-no'));
+    if (el.getAttribute('data-n')) parts.push('عدد: ' + el.getAttribute('data-n'));
+    if (/^del-/.test(act)) {
+      var id = el.getAttribute('data-id');
+      var coll = act === 'del-class' ? S.classes : act === 'del-subject' ? S.subjects :
+        act === 'del-teacher' ? S.teachers : S.absences;
+      var item = byId(coll || [], id);
+      if (item) parts.push(item.name || item.code || ('جلوس ' + (item.seat || '')));
+    }
+    return parts.join(' — ');
+  }
+
+  function addUser() {
+    if (!can('users.manage')) { deny('users.manage'); return; }
+    var name = ($('#newUserName').value || '').trim().toLowerCase();
+    var pass = $('#newUserPass').value || '';
+    var roleSel = $('#newUserRole').value;
+    if (!/^[a-z0-9._-]{3,}$/.test(name)) { toast('اسم المستخدم: 3 حروف إنجليزي/أرقام على الأقل'); return; }
+    if (findUser(name)) { toast('اسم المستخدم ده موجود بالفعل'); return; }
+    if (pass.length < 8) { toast('كلمة السر قصيرة — 8 حروف على الأقل'); return; }
+    S.users.push(makeUser(name, roleSel, pass));
+    persist();
+    audit('إضافة مستخدم', name + ' (' + ROLES[roleSel] + ')');
+    renderCurrent();
+    toast('تم إضافة المستخدم');
+  }
+
+  function renderSideUser() {
+    var u = currentUser();
+    var box = $('#sideUser');
+    if (!box) return;
+    if (!u) { box.innerHTML = ''; return; }
+    box.innerHTML = '<div class="side-user-name">' + esc(u.username) + '</div>' +
+      '<span class="role-badge ' + (u.role === 'admin' ? 'admin' : 'control') + '">' + ROLES[u.role] + '</span>';
+  }
+
+  /* ================= البدء ================= */
+  function startApp() {
+    renderSideUser();
+    $('#loginScreen').classList.add('hidden');
+    $('#appShell').classList.remove('hidden');
+    $('#sideSchool').textContent = S.meta.schoolName || '—';
+    $('#sideLogo').innerHTML = ICON.logo;
+    $('#logoutBtn').innerHTML = ICON.logout + '<span>خروج</span>';
+    $('#logoutBtn').setAttribute('data-act', 'logout');
+    renderNav();
+    go('dashboard');
+  }
+
+  function init() {
+    $('#loginLogo').innerHTML = ICON.logo;
+    var theme = 'light';
+    try { theme = localStorage.getItem('kontrol.theme') || 'light'; } catch (e) { }
+    applyTheme(theme);
+
+    S = load();
+    if (!S.committees || !S.committees.length) {
+      if (S.subjects && S.subjects.length) { buildCommittees(true); distribute(true); }
+    }
+
+    var loginErr = function (msg) {
+      var box = $('#loginError');
+      box.textContent = msg || 'بيانات الدخول غير صحيحة';
+      box.classList.remove('hidden');
+    };
+
+    $('#loginForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var u = ($('#loginUser').value || '').trim();
+      var p = $('#loginPass').value || '';
+      if (!u || !p) { loginErr('اكتب اسم المستخدم وكلمة المرور'); return; }
+      var res = doLogin(u, p);
+      if (!res.ok) { loginErr(res.msg); return; }
+      $('#loginError').classList.add('hidden');
+      $('#loginPass').value = '';
+      startApp();
+      go('dashboard');
+    });
+
+    /* انتهاء الجلسة بعد خمول */
+    setInterval(function () {
+      if (session && Date.now() > session.exp) doLogout('timeout');
+    }, 20000);
+    ['click', 'keydown', 'touchstart'].forEach(function (ev) {
+      document.addEventListener(ev, function () { if (session) touchSession(); }, { passive: true });
+    });
+    $('#themeBtn').addEventListener('click', toggleTheme);
+    $('#printBtn').addEventListener('click', function () {
+      if (ui.doc) printCurrentDoc(); else openDoc('observation');
+    });
+    $('#exportBtn').addEventListener('click', exportExcel);
+    $('#docClose').addEventListener('click', closeDoc);
+    $('#docPrint').addEventListener('click', printCurrentDoc);
+    $('#docOverlay').addEventListener('click', function (e) { if (e.target.id === 'docOverlay') closeDoc(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeDoc();
+    });
+
+    var q = location.search;
+    var demoLink = /[?&]demo=1/.test(q);
+    var viewParam = (q.match(/[?&]view=([a-z]+)/) || [])[1];
+    var loginAs = (q.match(/[?&]login=([a-zA-Z0-9._-]+)/) || [])[1];
+    var loginPw = (q.match(/[?&]pw=([^&]+)/) || [])[1];
+    if (demoLink && loginAs && loginPw) {
+      var devRes = doLogin(loginAs, decodeURIComponent(loginPw));
+      if (!devRes.ok) console.warn('dev login: ' + devRes.msg);
+    }
+    if (!session) session = readSession();
+    if (demoLink && !session) {
+      session = { u: 'manager', r: 'admin', exp: Date.now() + SESSION_MIN * 60000 };
+      saveSession();
+    }
+    if (demoLink || session) {
+      if (demoLink && !S.demoLogSeeded) {
+        var mins = [42, 31, 18, 6];
+        var acts = [
+          ['توليد اللجان', '136 لجنة في 15 جلسة'],
+          ['توزيع آلي', 'توزيع الملاحظين على 136 لجنة — بدون تعارض'],
+          ['تعديل ملاحظ في لجنة', '2027-01-10 — الأولى — لجنة 3'],
+          ['طباعة مستند', 'كشف الملاحظة — 10/01/2027 الفترة الأولى']
+        ];
+        acts.forEach(function (a, i) {
+          S.audit.unshift({
+            id: uid('log'), ts: new Date(Date.now() - mins[i] * 60000).toISOString(),
+            user: 'manager', role: 'مدير', action: a[0], detail: a[1]
+          });
+        });
+        S.demoLogSeeded = true;
+        persist();
+      }
+      startApp();
+      if (viewParam) go(viewParam);
+      var docParam = (q.match(/[?&]doc=([a-zA-Z]+)/) || [])[1];
+      if (docParam) openDoc(docParam);
+      if (docParam && /[?&]printdoc=1/.test(q)) {
+        $('#printArea').innerHTML = '<div class="paper">' + buildDoc(docParam) + '</div>';
+        document.body.classList.add('printing');
+      }
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+</script>
+</body>
+</html>
